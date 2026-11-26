@@ -31,7 +31,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- 結構化資料（JSON-LD）：告訴 Google 這是「台中的實體手機門市」
-       只寫確定的資訊；營業時間、經緯度確定後再補 openingHoursSpecification、geo -->
+       只寫確定的資訊；營業時間已依頁面上的時間補上，經緯度確定後再補 geo -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,7 +52,11 @@
           "addressRegion": "台中市",
           "addressCountry": "TW"
         },
-        "areaServed": { "@type": "Country", "name": "台灣" }
+        "areaServed": { "@type": "Country", "name": "台灣" },
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "12:00", "closes": "20:00" },
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "13:00", "closes": "17:00" }
+        ]
       },
       {
         "@type": "WebSite",
@@ -67,7 +71,8 @@
         "mainEntity": [
           { "@type": "Question", "name": "家電運費由誰負擔？", "acceptedAnswer": { "@type": "Answer", "text": "由禾鉅支出。" } },
           { "@type": "Question", "name": "門號與手機相關運費？", "acceptedAnswer": { "@type": "Answer", "text": "皆由禾鉅支出。" } },
-          { "@type": "Question", "name": "手機怎麼交易？", "acceptedAnswer": { "@type": "Answer", "text": "台中區域手機現場收現或現場匯款，外縣市先匯款後出機。" } }
+          { "@type": "Question", "name": "手機怎麼交易？", "acceptedAnswer": { "@type": "Answer", "text": "台中區域手機現場收現或現場匯款，外縣市先匯款後出機；門號產出的佣金可抵銷等值貨款。" } },
+          { "@type": "Question", "name": "佣金何時撥款？", "acceptedAnswer": { "@type": "Answer", "text": "門號開通後，每週一確認遠傳或中華後端審件，沒問題則週二給會計明細、週三作帳、週四匯款；遇國定假日、天災假或員工教育訓練，匯款日會提前或延後。" } }
         ]
       }
     ]
@@ -178,13 +183,12 @@
     .nav {
       position: sticky; top: 0; z-index: 1000;
       height: var(--nav-h);
-      background: rgba(11, 11, 12, .94);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      /* 效能：拿掉毛玻璃（backdrop-filter）。底下的 3D 每一幀都在動，毛玻璃要每幀重算模糊，
+         而底色已經 96% 不透明，模糊幾乎看不出來 */
+      background: rgba(11, 11, 12, .96);
       border-bottom: 1px solid rgba(255,255,255,.08);
       color: var(--on-night);
     }
-    @supports not (backdrop-filter: blur(1px)) { .nav { background: var(--night); } }
     .nav-inner {
       height: 100%;
       display: grid;
@@ -226,14 +230,18 @@
     .tab.is-active {
       color: #031414; background: var(--accent);
       border-color: var(--accent); font-weight: 700;
-      animation: tabGlow 2.4s ease-in-out infinite;   /* 節奏與搜尋欄、18 一致 */
+      box-shadow: 0 0 6px rgba(0,200,200,.45);   /* 底光（靜態） */
     }
-    @keyframes tabGlow {
-      0%, 100% { box-shadow: 0 0 6px rgba(0,200,200,.45), 0 0 0 0 rgba(0,200,200,0); }
-      50%      { box-shadow: 0 0 18px rgba(0,200,200,.9), 0 0 36px rgba(0,200,200,.45); }
+    /* 呼吸光：光暈畫在 ::after 上，動畫只改透明度 → 由顯示卡合成，不必每幀重繪陰影 */
+    .tab.is-active::after {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 0 18px rgba(0,200,200,.9), 0 0 36px rgba(0,200,200,.45);
+      opacity: 0; animation: glowPulse 2.4s ease-in-out infinite;
+      will-change: opacity;
     }
+    @keyframes glowPulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .tab.is-active { animation: none; box-shadow: 0 0 14px rgba(0,200,200,.6); }
+      .tab.is-active::after { animation: none; opacity: .5; }
     }
     .nav-cta { justify-self: end; }
 
@@ -346,6 +354,8 @@
       opacity: 0; transition: opacity 1.2s var(--ease);
     }
     .hero.is-ready .hero-canvas { opacity: 1; }
+    /* 效能：桌機 3D 畫布只放在右側 60%（手機在 70% 位置），少畫約 40% 像素；手機版另有設定 */
+    @media (min-width: 901px) { .hero-canvas { left: 40%; width: 60%; } }
     /* 邊緣漸層：四周壓暗到底色，底部淡出，讓 3D 與頁面黑色無縫融合 */
     .hero-vignette {
       position: absolute; inset: 0; pointer-events: none;
@@ -672,7 +682,9 @@
     .quote-search, .us-search {
       border-color: rgba(0,200,200,.55);
       animation: searchGlow 2.4s ease-in-out infinite;
+      animation-play-state: paused;   /* 效能：預設暫停，捲到畫面上（.glow-on）才播放 */
     }
+    .quote-search.glow-on, .us-search.glow-on { animation-play-state: running; }
     .quote-search:focus, .quote-search:not(:placeholder-shown),
     .us-search:focus, .us-search:not(:placeholder-shown) {
       animation: none;
@@ -1032,10 +1044,9 @@
 
     <div class="wrap hero-content">
       <div class="hero-copy reveal">
-        <h1>禾鉅事業<br></h1>
-        <h2>促銷活動<br></h2>
-        <p class="hero-sub">每月與固定活動同步進行!</p>
-<p class="hero-sub"></p>
+        <h1>禾鉅事業</h1>
+        <h2>促銷活動</h2>
+        <p class="hero-sub">每月與固定活動同步進行！</p>
         <!-- 促銷項目：內容來自 Google 試算表（網址設定在 SHEET_URLS.promo）
              下面這兩項是「讀不到試算表時」的備用內容 -->
         <dl class="hero-stats" id="heroPromos">
@@ -1074,7 +1085,7 @@
     <div class="wrap">
       <div class="sec-head reveal">
         
-        <h2>遠傳、中華電信<br></h2>
+        <h2>遠傳、中華電信</h2>
         <!-- 更新日期讀 Google 試算表（SHEET_URLS.simDate）；讀不到時顯示上次讀到的日期，沒有紀錄則顯示「—」 -->
         <p>最新更新日期 <span id="simDate">讀取中…</span></p>
       </div>
@@ -1222,12 +1233,12 @@
           <div class="faq-a"><div>皆由禾鉅支出。</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">佣金何時撥款<i class="ph ph-plus"></i></button>
-          <div class="faq-a"><div>門號‘’開通後‘’，每周一確認遠傳或中華後端審件是否沒問題，若後端審件沒問題週二統一給會計明細，週三會計作帳，週四匯款，若遇到國定假日/天災假/員工教育訓練，匯款日會提前或延後。</div></div>
+          <button class="faq-q" aria-expanded="false">佣金何時撥款？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>門號「開通後」，每週一確認遠傳或中華後端審件是否沒問題，若後端審件沒問題週二統一給會計明細，週三會計作帳，週四匯款，若遇到國定假日/天災假/員工教育訓練，匯款日會提前或延後。</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">手機怎麼交易<i class="ph ph-plus"></i></button>
-          <div class="faq-a"><div>1.台中區域手機現場收現或現場匯款，外縣市先匯款後出機。<br>2.門號產出的佣金，抵銷等值貨款。</br></div></div>
+          <button class="faq-q" aria-expanded="false">手機怎麼交易？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>1.台中區域手機現場收現或現場匯款，外縣市先匯款後出機。<br>2.門號產出的佣金，抵銷等值貨款。</div></div>
         </div>
       </div>
     </div>
@@ -1400,8 +1411,8 @@
      注意：雲端檔案的共用權限必須是「知道連結的任何人」。
      ══════════════════════════════════════════════════════════════ */
   const CARRIER_IMAGES = {
-    fet: 'https://drive.google.com/file/d/1fhxncK1QiaeGkgDG6U-Td0W765nKEuFG/view?usp=sharing',
-      };
+    // fet: 'https://drive.google.com/file/d/1fhxncK1QiaeGkgDG6U-Td0W765nKEuFG/view?usp=sharing',   // 要恢復遠傳佣金圖就把這行開頭的 // 拿掉
+  };
   const driveId = url => (url.match(/\/d\/([\w-]{20,})/) || url.match(/[?&]id=([\w-]{20,})/) || [])[1];
   function carrierImage(key) {
     const link = CARRIER_IMAGES[key];
@@ -1979,7 +1990,9 @@ try {
   hero.classList.add('no-webgl');   // 無 WebGL：保留文案與光暈
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// 效能：手機螢幕像素密度高（常見 3 倍），上限 1.5 已經夠清楚，像素量約為 2 倍時的 56%
+const isSmall = window.matchMedia('(max-width: 900px)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.5 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -2110,7 +2123,10 @@ function resize() {
   const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const visW = visH * camera.aspect;
   if (camera.aspect >= 1.05) {
-    layout.x = visW * 0.2;
+    // 手機中心固定在整個首頁寬度 70% 的位置；畫布只佔右側時，換算成畫布內的座標
+    const heroW = hero.clientWidth || w;
+    const f = (0.70 * heroW - canvas.offsetLeft) / w;   // 手機中心在畫布內的比例
+    layout.x = (f - 0.5) * visW;
     layout.y = 0;
     layout.s = Math.min(1.0, (visH * 0.74) / modelH);
   } else {
@@ -2215,8 +2231,9 @@ function pose(t) {
   const dt = Math.min(0.25, Math.max(0, t - lastT));  // 分頁切回來時避免一次跳太多
   lastT = t;
   updateSpring(dt);
-  pointer.x += (pointer.tx - pointer.x) * 0.04;
-  pointer.y += (pointer.ty - pointer.y) * 0.04;
+  const ease = 1 - Math.pow(0.96, dt * 60);   // 以時間換算的平滑係數：25 或 60 張/秒，跟隨速度都一樣
+  pointer.x += (pointer.tx - pointer.x) * ease;
+  pointer.y += (pointer.ty - pointer.y) * ease;
   const autoYaw = reduceMotion ? 0.42 : Math.sin(t * 0.28) * 0.62;
   const autoPitch = reduceMotion ? -0.1 : -0.1 + Math.sin(t * 0.19) * 0.06;
   rig.rotation.y = autoYaw + pointer.x * 0.12 + drag.yaw;
@@ -2226,26 +2243,70 @@ function pose(t) {
   rig.scale.setScalar(layout.s);
   rimCyan.position.set(-9 + Math.sin(t * 0.35) * 3, 4, -8);  // 輪廓光緩慢移動，反光沿邊緣流動
 }
-function renderOnce() { pose(clock.getElapsedTime()); renderer.render(scene, camera); }
+/* 動畫時間只在有畫的時候累加：暫停後恢復，手機會從原本的角度接著轉，不會突然跳一大段 */
+let animT = 0;
+function renderOnce() {
+  animT += Math.min(clock.getDelta(), 0.1);
+  pose(animT);
+  renderer.render(scene, camera);
+}
 
 /* 畫面外或分頁隱藏時暫停，省電省 GPU。
    減少動態模式下平常不跑迴圈，只在拖曳/回彈期間跑，回彈完成就停。 */
-let running = false, visible = true;
-function loop() {
+/* 效能設定
+   IDLE_FPS：沒拖曳時每秒畫幾張（自動慢慢轉，25 張看不出差別）；拖曳或回彈中改為全速，手感不變
+   IDLE_PAUSE_MS：多久沒有任何操作就暫停 3D（滑鼠移動、捲動、點擊、按鍵、觸控都算操作） */
+const IDLE_FPS = 25, FRAME_MS = 1000 / IDLE_FPS;
+const IDLE_PAUSE_MS = 20000;
+let running = false, visible = true, lastFrame = 0, idlePaused = false;
+let lastInteract = performance.now();
+function loop(now) {
   if (!running) return;
-  renderOnce();
-  if (reduceMotion && springSettled()) { running = false; return; }
+  const active = drag.active || !springSettled();
+  if (!active && now - lastInteract > IDLE_PAUSE_MS) {   // 太久沒操作：停在目前角度
+    running = false; idlePaused = true; return;
+  }
+  if (active || now - lastFrame >= FRAME_MS) {
+    // 對齊 40ms 節拍（60Hz 螢幕上會是 33/50ms 交替，平均剛好 25 張/秒）
+    lastFrame = active ? now : now - ((now - lastFrame) % FRAME_MS);
+    renderOnce();
+    if (reduceMotion && springSettled()) { running = false; return; }
+  }
   requestAnimationFrame(loop);
 }
 function start() {
   if (running || !visible || document.hidden) return;
   if (reduceMotion && springSettled()) { renderOnce(); return; }
+  clock.getDelta();            // 丟掉暫停期間的時間
+  lastFrame = 0;
   running = true; requestAnimationFrame(loop);
 }
-function kick() { start(); }
+/* 有任何操作就記錄時間；如果 3D 因閒置暫停，立刻恢復 */
+['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'].forEach(ev =>
+  addEventListener(ev, () => {
+    lastInteract = performance.now();
+    if (idlePaused) { idlePaused = false; start(); }
+  }, { passive: true }));
+function kick() { lastInteract = performance.now(); idlePaused = false; start(); }
 function stop() { running = false; }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+</script>
+<!-- ══ 效能：搜尋欄的呼吸光只在出現在畫面上時播放（中古機、家電的搜尋欄是之後才產生的，用 MutationObserver 補上） ══ -->
+<script>
+(() => {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.quote-search, .us-search').forEach(el => el.classList.add('glow-on'));
+    return;
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('glow-on', e.isIntersecting)));
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll('.quote-search, .us-search').forEach(el => {
+    if (!seen.has(el)) { seen.add(el); io.observe(el); }
+  });
+  scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 <!-- ══ 頁面放太久自動重新整理：避免雲端報價更新了，畫面還是舊的 ══
      條件（任一成立）：開啟超過 12 小時，或已經跨日（過了午夜，日期會不對）
