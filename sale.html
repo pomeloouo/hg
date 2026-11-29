@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ══════════════════════════════════════════════════════════════
+       SEO 設定（後期維護只改這一區）
+       ※ 網址若改成自有網域或改帳號名稱：把這個檔案裡所有 ./ 換成新網址（含家電區圖片連結）
+       ══════════════════════════════════════════════════════════════ -->
+  <title>展示用商店｜手機・中古機・家電（Demo）</title>
+  <meta name="description" content="展示用購物網站：購物車與綠界金流測試環境示範，不會真的扣款。">
+  <!-- 公司網站：不做 SEO／GEO，不讓搜尋引擎與 AI 收錄（2026-11-29） -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+  <meta name="theme-color" content="#161618">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Google Search Console 驗證：search.google.com/search-console 新增資源 →「HTML 標記」→ 把 content 換成驗證碼後取消註解
+  
+  -->
+
+  <!-- 社群分享預覽（LINE／Facebook／Messenger 貼連結時顯示的卡片） -->
+  <!-- ══════════════════════════════════════════════════════════════
+       流量分析設定（後期維護只改這裡）
+       GA4_ID     ：Google Analytics 4 評估 ID，格式 G-XXXXXXXXXX
+       CLARITY_ID ：Microsoft Clarity 專案 ID（熱點圖、滑鼠錄影，免費）
+       留空 = 不載入、不追蹤；本機 file:// 開啟一律不送資料，避免測試灌水
+       ══════════════════════════════════════════════════════════════ -->
+  <script>/* 展示頁不做流量追蹤 */ window.hgTrack = function () {};</script>
+  <!-- 網站圖示：Google 搜尋結果用 48 的倍數（48/96/192），瀏覽器分頁用 16/32 -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./img/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./img/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./img/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./img/favicon-180.png">
+  <link rel="shortcut icon" href="./img/favicon.ico">
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <!-- Phosphor Icons (web font) -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <style>
+    /* ============ Design tokens ============
+       全站統一深黑色：頁面底色一律 --night，卡片／面板用 --canvas 微微浮起
+       強調色沿用展示用品牌青色 */
+    :root {
+      --accent: #00c8c8;
+      --accent-ink: #3ad6d6;      /* 深底上的文字連結 */
+      --ink: #f5f5f7;             /* 主文字 */
+      --ink-2: #c7c7cc;           /* 次文字 */
+      --ink-3: #8e8e93;           /* 輔助文字 */
+      --canvas: #161618;          /* 卡片、面板、輸入框 */
+      --parchment: #1e1e21;       /* 面板內的次層底色 */
+      --hairline: #2c2c30;        /* 分隔線 */
+      --night: #0b0b0c;
+      --night-2: #161618;
+      --night-3: #232326;
+      --on-night: #f5f5f7;
+      --on-night-2: #a1a1a6;
+      --r-sm: 10px;
+      --r-lg: 20px;
+      --r-pill: 999px;
+      --nav-h: 84px;              /* 凍結欄高度（原 64px） */
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --font: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--night);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0.01em;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 767px) { .wrap { padding: 0 16px; } }
+
+    /* ============ Sticky Nav ============ */
+    .nav {
+      position: sticky; top: 0; z-index: 1000;
+      height: var(--nav-h);
+      /* 效能：拿掉毛玻璃（backdrop-filter）。底下的 3D 每一幀都在動，毛玻璃要每幀重算模糊，
+         而底色已經 96% 不透明，模糊幾乎看不出來 */
+      background: rgba(11, 11, 12, .96);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      color: var(--on-night);
+    }
+    .nav-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand img { height: 30px; width: 30px; object-fit: contain; border-radius: 0; }
+    /* 凍結欄內的 logo 放大，頁尾維持原尺寸 */
+    .nav .brand { gap: 14px; font-size: 19px; font-weight: 900; }
+    .nav .brand img { height: 52px; width: 52px; border-radius: 0; background: none;   /* hg.png 已去背，透明處直接透出頁面底色 */ }
+    .tabs {
+      display: flex; gap: 6px;
+      padding: 5px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--r-pill);
+    }
+    .tab {
+      position: relative;
+      padding: 12px 26px;
+      font-size: 19px; font-weight: 900;      /* 與凍結欄「展示用商店」相同大小與粗細 */
+      color: var(--on-night);                 /* 與「展示用商店」相同的白色 */
+      border: 1px solid transparent;
+      border-radius: var(--r-pill);
+      transition: color .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+      white-space: nowrap;
+    }
+    /* 滑鼠經過：青色反應光 */
+    .tab:hover {
+      color: var(--on-night);
+      background: rgba(0,200,200,.10);
+      border-color: rgba(0,200,200,.55);
+      box-shadow: 0 0 14px rgba(0,200,200,.35);
+      text-shadow: 0 0 8px rgba(0,200,200,.6);
+    }
+    /* 目前所在區塊（點擊或捲動到）：恆亮青色呼吸光，持續到切換別的分頁 */
+    .tab.is-active {
+      color: #031414; background: var(--accent);
+      border-color: var(--accent); font-weight: 700;
+      box-shadow: 0 0 6px rgba(0,200,200,.45);   /* 底光（靜態） */
+    }
+    /* 呼吸光：光暈畫在 ::after 上，動畫只改透明度 → 由顯示卡合成，不必每幀重繪陰影 */
+    .tab.is-active::after {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 0 18px rgba(0,200,200,.9), 0 0 36px rgba(0,200,200,.45);
+      opacity: 0; animation: glowPulse 2.4s ease-in-out infinite;
+      will-change: opacity;
+    }
+    @keyframes glowPulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .tab.is-active::after { animation: none; opacity: .5; }
+    }
+    .nav-cta { justify-self: end; }
+
+    /* ── LINE 洽詢下拉選單 ── */
+    .line-menu { position: relative; }
+    .line-caret { font-size: 12px; transition: transform .25s var(--ease); }
+    .line-menu.is-open .line-caret { transform: rotate(180deg); }
+    .line-menu-list {
+      position: absolute; right: 0; top: calc(100% + 10px); z-index: 1100;
+      width: 380px; max-width: calc(100vw - 32px);
+      padding: 8px;
+      background: #161618;
+      border: 1px solid rgba(0,200,200,.35);
+      border-radius: 16px;
+      box-shadow: 0 20px 48px rgba(0,0,0,.55), 0 0 24px rgba(0,200,200,.15);
+      max-height: calc(100dvh - var(--nav-h) - 24px); overflow-y: auto;
+      transform-origin: top right;
+      animation: menuIn .2s var(--ease);
+    }
+    .line-menu-list[hidden] { display: none; }
+    @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+    .line-menu-head { padding: 8px 12px 10px; font-size: 13px; font-weight: 700; color: var(--on-night); letter-spacing: .04em; }
+    .line-item {
+      display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 10px;
+      color: var(--on-night); text-decoration: none;
+      transition: background .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .line-item + .line-item { margin-top: 2px; }
+    .line-item:hover, .line-item:focus-visible {
+      background: rgba(0,200,200,.12);
+      box-shadow: inset 0 0 0 1px rgba(0,200,200,.5);
+      outline: none;
+    }
+    .line-item-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #06c755; color: #fff; font-size: 20px;   /* LINE 綠 */
+    }
+    .line-item b { display: block; font-size: 15px; font-weight: 700; }
+    .line-item small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.55; color: var(--on-night); }   /* 地名與區名同色 */
+    .line-item .go { color: var(--accent); font-size: 16px; }
+    .line-item.is-pending .line-item-icon { background: #3a3a3e; }
+    .line-item.is-pending small::after { content: '（LINE 連結待設定，暫時改撥電話）'; color: #fdba74; }
+    @media (max-width: 767px) {
+      .line-menu-list { position: fixed; left: 16px; right: 16px; top: calc(var(--nav-h) - 60px); width: auto; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .line-menu-list { animation: none; } }
+    /* 內文裡的洽詢按鈕共用一個浮動選單（掛在 body，避免被區塊的 overflow / 疊層蓋住） */
+    .line-menu-list.is-float { position: absolute; right: auto; left: 0; top: 0; width: 380px; max-width: calc(100vw - 32px); transform-origin: top left; }
+    .line-menu-list.is-float.is-up { transform-origin: bottom left; }
+    .line-trigger.is-open .line-caret { transform: rotate(180deg); }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
+      font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left;
+      transition: color .2s var(--ease);
+    }
+    .contact-link:hover, .contact-link.is-open { color: var(--accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: var(--r-pill);
+      font-weight: 600; font-size: 15px;
+      padding: 12px 24px;
+      white-space: nowrap;
+      transition: transform .2s var(--ease), background .2s var(--ease), color .2s;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .btn-accent { background: var(--accent); color: #041414; }
+    .btn-accent:hover { background: #2ee0e0; color: #041414; }
+    .btn-ghost-dark { border-color: rgba(255,255,255,.28); color: var(--on-night); }
+    .btn-ghost-dark:hover { background: rgba(255,255,255,.1); color: var(--on-night); }
+    .btn-ink { background: var(--ink); color: var(--canvas); }
+    .btn-ink:hover { opacity: .88; color: var(--canvas); }
+    /* 青色外框按鈕（次要動作）：與主要的青色實心按鈕同色系 */
+    .btn-outline-accent { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn-outline-accent:hover { background: rgba(0,200,200,.12); color: var(--accent); }
+
+    /* 手機版：上排 logo + 電話，下排四個分頁等寬 */
+    @media (max-width: 767px) {
+      :root { --nav-h: 124px; }
+      .nav .brand { font-size: 16px; gap: 10px; }
+      .nav .brand img { height: 40px; width: 40px; border-radius: 0; }
+      .nav-inner {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: 60px 56px;
+        gap: 0 12px;
+      }
+      .tabs {
+        grid-column: 1 / -1; grid-row: 2;
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 8px;
+      }
+      .tab { text-align: center; padding: 11px 0; font-size: 16px; }   /* 與手機版「展示用商店」同大小 */
+    }
+
+    /* ============ Hero：全螢幕 3D（GLB 模型） ============ */
+    .hero {
+      position: relative;
+      height: auto;   /* 促銷項目多時整塊往下長，不會被切掉 */
+      min-height: max(560px, calc(100dvh - var(--nav-h)));
+      background: var(--night);
+      color: var(--on-night);
+      overflow: hidden;
+    }
+    .hero-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      opacity: 0; transition: opacity 1.2s var(--ease);
+    }
+    .hero.is-ready .hero-canvas { opacity: 1; }
+    /* 效能：桌機 3D 畫布只放在右側 60%（手機在 70% 位置），少畫約 40% 像素；手機版另有設定 */
+    @media (min-width: 901px) { .hero-canvas { left: 40%; width: 60%; } }
+    /* 邊緣漸層：四周壓暗到底色，底部淡出，讓 3D 與頁面黑色無縫融合 */
+    .hero-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(120% 90% at 64% 46%, rgba(11,11,12,0) 45%, rgba(11,11,12,.85) 85%, var(--night) 100%),
+        linear-gradient(to bottom, rgba(11,11,12,0) 72%, var(--night) 100%);
+    }
+    .hero-glow {
+      position: absolute; pointer-events: none;
+      width: 70vmin; height: 70vmin; left: 68%; top: 48%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(closest-side, rgba(0,200,200,.14), rgba(0,200,200,0));
+    }
+    .hero-loading {
+      position: absolute; left: 68%; top: 50%; transform: translate(-50%, -50%);
+      font-size: 13px; color: var(--on-night-2); text-align: center;
+      transition: opacity .6s var(--ease);
+    }
+    .hero-loading .bar { width: 120px; height: 2px; margin: 10px auto 0; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+    .hero-loading .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+    .hero.is-ready .hero-loading { opacity: 0; }
+    .hero-content {
+      position: relative; z-index: 2; height: 100%;
+      display: flex; align-items: center;
+      pointer-events: none;
+    }
+    .hero-copy { max-width: 520px; pointer-events: auto; }
+    /* 桌機：文字區靠上，下方留空間給促銷項目（試算表加幾列就往下長幾列） */
+    @media (min-width: 768px) {
+      .hero-content { align-items: flex-start; padding-top: clamp(28px, 6vh, 64px); padding-bottom: 72px; min-height: inherit; height: auto; }
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: 0 0 20px;
+    }
+    .hero h1 .nw { white-space: nowrap; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero-sub {
+      color: var(--on-night-2);
+      font-size: clamp(1rem, 1.4vw, 1.15rem);
+      line-height: 1.7;
+      max-width: 34ch;
+      margin: 0 0 32px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    /* 當日出貨截止時間（首頁左下） */
+    .ship-cutoff {
+      margin-top: 28px; max-width: 400px;
+      border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
+      background: rgba(255,255,255,.04); overflow: hidden;
+    }
+    .ship-cutoff-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 18px; font-size: 13px; font-weight: 700; color: var(--accent);
+      border-bottom: 1px solid rgba(255,255,255,.08); letter-spacing: .04em;
+    }
+    .ship-cutoff-head span { color: var(--on-night-2); font-weight: 500; margin-left: auto; letter-spacing: 0; }
+    .ship-cutoff ul { list-style: none; margin: 0; padding: 4px 18px; }
+    /* 營業時間：膠囊資訊列 */
+    .biz-hours {
+      margin-top: 28px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-size: 15px; color: var(--on-night-2);   /* 與出貨表的地區文字同大小 */
+    }
+    .biz-hours-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--on-night); margin-right: 4px; }
+    .biz-hours-label i { color: var(--accent); }
+    .biz-hours-item {
+      padding: 6px 14px; border-radius: var(--r-pill);
+      background: rgba(255,255,255,.08);
+    }
+    .biz-hours-item b { color: var(--on-night); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; margin-left: 4px; }   /* 與出貨時間同大小、同粗細 */
+    .biz-hours + .ship-cutoff { margin-top: 14px; }
+    .biz-hours-item { white-space: nowrap; }
+    .biz-hours-label { flex-basis: 100%; }   /* 標題自成一行，兩個時段在下一行並排（窄螢幕自動上下排） */
+    .ship-cutoff li {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      padding: 9px 0; font-size: 15px; color: var(--on-night);
+    }
+    .ship-cutoff li + li { border-top: 1px solid rgba(255,255,255,.06); }
+    .ship-cutoff time { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--on-night); white-space: nowrap; }
+    .ship-cutoff time small { font-size: 12px; font-weight: 500; color: var(--on-night-2); margin-left: 4px; }
+    @media (max-width: 767px) { .ship-cutoff { max-width: none; } }
+    /* 3D 模型下方：拖曳提示 + 商標聲明 */
+    .hero-under {
+      position: absolute; z-index: 3;
+      left: 68%; bottom: 20px; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none; text-align: center;
+      width: max-content; max-width: calc(100% - 32px);
+    }
+    .hero-hint {
+      font-size: 12px; color: rgba(245,245,247,.5);
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0; transition: opacity .8s var(--ease) .6s;
+    }
+    .hero-disclaimer {
+      margin: 0;
+      font-size: 11px; line-height: 1.5; letter-spacing: .02em;
+      color: rgba(245,245,247,.38);   /* 半透明，對比約 4:1，不搶畫面但仍可閱讀 */
+      opacity: 0; transition: opacity .8s var(--ease) .8s;
+    }
+    .hero.is-ready .hero-disclaimer { opacity: 1; }
+    .hero.is-ready .hero-hint { opacity: 1; }
+    /* 公司介紹數字 */
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 20px 36px;   /* 促銷項目多時自動換行 */
+      margin: 0 0 32px; padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .hero-stats dt { font-size: 12px; font-weight: 500; color: var(--on-night-2); letter-spacing: .08em; margin-bottom: 4px; }
+    .hero-stats dd { margin: 0; font-size: 15px; color: var(--on-night-2); }
+    .hero-stats dd b { font-size: 40px; font-weight: 900; line-height: 1; color: var(--on-night); margin-right: 4px; font-variant-numeric: tabular-nums; }
+    .hero-stats > div > b { display: block; font-size: 14px; color: var(--on-night); margin-bottom: 6px; }
+    /* 每個促銷項目的外框：同凍結欄分頁那個膠囊大框（圓角、細白框），底色淺灰一點 */
+    /* 促銷項目：固定 2 欄、最多 4 列（8 項），多的不顯示 */
+    .hero-stats { border-top: 0; padding-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .hero-stats dd b { font-size: 32px; }
+    .hero-stats > div {
+      padding: 12px 24px; min-width: 0;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: var(--r-pill);
+    }
+    .hero-stats .units { display: block; font-size: 13px; color: var(--on-night-2); margin-top: 8px; white-space: nowrap; }
+
+    /* 直式標語：18 現正熱賣中 */
+    .hero-vtag {
+      position: absolute; z-index: 2;
+      /* 至少在左側文字區（最寬 520px）右邊再空約 50px（88px 含直排字一半寬），才不會壓到促銷項目；畫面夠寬時維持在 47% */
+      left: max(47%, calc(max((100vw - 1200px) / 2, 0px) + 24px + 520px + 88px));
+      top: 50%; transform: translate(-50%, -50%);
+      writing-mode: vertical-rl;
+      font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+      font-weight: 900; letter-spacing: .32em;
+      color: rgba(245,245,247,.82);
+      pointer-events: none; user-select: none;
+      opacity: 0; transition: opacity 1s var(--ease) .3s;
+    }
+    .hero.is-ready .hero-vtag { opacity: 1; }
+    .hero-vtag .n {
+      text-combine-upright: all;          /* 18 在直排中保持橫向一格 */
+      -webkit-text-combine: horizontal;
+      color: var(--accent);
+      font-size: 1.5em; letter-spacing: 0;
+      margin-bottom: .35em;
+    }
+    /* 901～1199px：左側文字區與手機之間放不下直排字，避免壓到手機或促銷，先隱藏（≤900 是手機版排版，另有位置） */
+    @media (min-width: 901px) and (max-width: 1199px) { .hero-vtag { display: none; } }
+
+    @media (max-width: 900px) {
+      /* 手機版：上方固定高度 3D 展示區，下方接文字，不互相覆蓋 */
+      .hero { --stage-h: min(56vh, 460px); height: auto; min-height: 0; }
+      .hero-canvas { height: var(--stage-h); bottom: auto; }
+      .hero-vignette {
+        bottom: auto; height: var(--stage-h);
+        background:
+          radial-gradient(90% 80% at 50% 50%, rgba(11,11,12,0) 50%, var(--night) 100%),
+          linear-gradient(to bottom, rgba(11,11,12,0) 75%, var(--night) 100%);
+      }
+      .hero-glow, .hero-loading { left: 50%; top: calc(var(--stage-h) / 2); }
+      .hero-under { left: 50%; top: calc(var(--stage-h) - 30px); bottom: auto; gap: 4px; }
+      .hero-disclaimer { font-size: 10px; }
+      .hero-vtag { left: 13%; top: calc(var(--stage-h) / 2); font-size: 1.2rem; letter-spacing: .22em; }
+      .hero-content { height: auto; padding-top: calc(var(--stage-h) + 36px); padding-bottom: 56px; }
+      .hero h1 { font-size: 2.2rem; }
+      .hero-stats { gap: 10px; margin-bottom: 24px; }
+      .hero-stats > div { padding: 12px 16px; }
+      .hero-stats > div > b { font-size: 13px; }
+      .hero-stats dd b { font-size: 24px; }
+    }
+
+    /* ============ Section base ============ */
+    .sec { padding: 112px 0; }
+    .sec-parchment { background: var(--night); }   /* 統一深黑，不再淺灰 */
+    /* 同色區塊之間的分隔線：品牌青色，2px */
+    #phone, #used, #home, #contact { border-top: 2px solid var(--accent); }
+    .sec-head { max-width: 640px; margin-bottom: 48px; }
+    .sec-head h2 {
+      font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+      font-weight: 900; line-height: 1.18; letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+    .sec-head p { color: var(--ink-2); font-size: 17px; line-height: 1.75; margin: 0; max-width: 60ch; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px; font-weight: 700;
+      color: var(--accent-ink);
+      letter-spacing: .12em;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 767px) { .sec { padding: 72px 0; } .sec-head { margin-bottom: 32px; } }
+
+    /* ============ 門號：電信商切換面板 ============ */
+    .carrier {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .carrier-switch { display: flex; flex-direction: column; gap: 12px; }
+    .carrier-btn {
+      text-align: left;
+      padding: 24px 28px;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color .25s var(--ease), transform .25s var(--ease);
+      font-family: inherit;
+    }
+    .carrier-btn:hover { border-color: var(--ink-3); }
+    .carrier-btn:active { transform: scale(.99); }
+    .carrier-btn.is-active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .carrier-btn .name { font-size: 20px; font-weight: 700; display: block; }
+    .carrier-btn .svc { font-size: 14px; color: var(--ink-2); margin-top: 4px; display: block; }
+    .carrier-panel {
+      border-radius: var(--r-lg);
+      background: var(--night-2);
+      color: var(--on-night);
+      padding: 40px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 360px;
+    }
+    .carrier-panel h3 { font-size: 26px; font-weight: 700; margin: 0 0 24px; }
+
+    /* 公版佣金圖片 */
+    .carrier { grid-template-columns: minmax(220px, .75fr) 2.25fr; }   /* 圖片區加寬，字比較大 */
+    .carrier-img {
+      position: relative; display: block;
+      border-radius: 12px; overflow: hidden;
+      background: #fff; cursor: zoom-in;
+    }
+    .carrier-img img { display: block; width: 100%; height: auto; }
+    .carrier-img-hint {
+      position: absolute; right: 10px; bottom: 10px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(11,11,12,.72); color: #fff;
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+      opacity: 0; transition: opacity .25s var(--ease);
+    }
+    .carrier-img:hover .carrier-img-hint { opacity: 1; }
+    .carrier-img-error {
+      display: none; padding: 40px 20px; text-align: center;
+      color: var(--on-night-2); font-size: 14px; line-height: 1.7;
+    }
+    .carrier-img-error i { display: block; font-size: 28px; color: var(--on-night-2); margin-bottom: 8px; }
+    .carrier-img-error b { display: block; color: var(--on-night); font-size: 15px; }
+    .carrier-img-retry {
+      display: flex; width: max-content; align-items: center; gap: 6px; margin: 14px auto 0;   /* 自成一行置中 */
+      padding: 8px 16px; border-radius: var(--r-pill);
+      border: 1px solid rgba(0,200,200,.6); color: var(--accent); font-weight: 600; font-size: 13px;
+      transition: background .2s var(--ease);
+    }
+    .carrier-img-retry:hover { background: rgba(0,200,200,.12); }
+    /* 讀取失敗：改成深色虛線框，不再出現刺眼的白色方塊 */
+    .carrier-img.is-missing {
+      cursor: pointer; background: rgba(255,255,255,.03);
+      border: 1px dashed rgba(255,255,255,.18);
+    }
+    .carrier-img.is-missing img, .carrier-img.is-missing .carrier-img-hint { display: none; }
+    .carrier-img.is-missing .carrier-img-error { display: block; }
+    @media (hover: none) { .carrier-img-hint { opacity: 1; } }   /* 手機沒有滑鼠，提示常駐 */
+    .svc-list { display: grid; gap: 20px; margin: 0 0 32px; padding: 0; list-style: none; }
+    .svc-list li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
+    .svc-list i { font-size: 24px; color: var(--accent); margin-top: 2px; }
+    .svc-list b { display: block; font-size: 17px; margin-bottom: 2px; }
+    .svc-list span { color: var(--on-night-2); font-size: 14px; line-height: 1.6; }
+    .panel-fade { animation: panelIn .45s var(--ease); }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    /* 三張等高卡片；卡片內容由上往下排，按鈕固定貼齊卡片底部 */
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-top: 56px; align-items: stretch;
+    }
+    .step {
+      display: flex; flex-direction: column;
+      padding: 24px; border-radius: 16px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--hairline);
+    }
+    .step > div { margin-top: auto; padding-top: 16px; }   /* 放按鈕的那一格推到底部 */
+    .step b { font-size: 17px; display: block; margin-bottom: 6px; }
+    .step span { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+    .step i { font-size: 22px; color: var(--accent-ink); display: block; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .carrier { grid-template-columns: 1fr; }
+      .carrier-switch { flex-direction: row; }
+      .carrier-btn { flex: 1; padding: 18px; }
+      .carrier-panel { padding: 28px 24px; min-height: 0; }
+      .steps { grid-template-columns: 1fr; gap: 12px; }
+      .step { padding: 20px; }
+    }
+
+    /* ============ 手機：新機現金報價單 ============ */
+    .quote {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+    .quote-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+      padding: 28px 32px 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .quote-title { font-size: 22px; font-weight: 900; margin: 0 0 6px; }
+    .quote-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0; }
+    .quote-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .quote-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .quote-search {
+      height: 40px; width: 220px; padding: 0 14px;
+      border: 1px solid var(--hairline); border-radius: var(--r-pill);
+      background: var(--parchment); color: var(--ink);
+      font: 14px var(--font); outline: none;
+    }
+    .quote-search::placeholder { color: var(--ink-3); }
+    .quote-search:focus { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(0,200,200,.18); }
+    /* 搜尋欄青色呼吸光（新機、中古機、家電三個搜尋欄共用）：
+       吸引注意可以搜尋；點進去輸入時停止閃爍，改成穩定亮框 */
+    .quote-search, .us-search {
+      border-color: rgba(0,200,200,.55);
+      animation: searchGlow 2.4s ease-in-out infinite;
+      animation-play-state: paused;   /* 效能：預設暫停，捲到畫面上（.glow-on）才播放 */
+    }
+    .quote-search.glow-on, .us-search.glow-on { animation-play-state: running; }
+    .quote-search:focus, .quote-search:not(:placeholder-shown),
+    .us-search:focus, .us-search:not(:placeholder-shown) {
+      animation: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,200,200,.22), 0 0 18px rgba(0,200,200,.35);
+    }
+    @keyframes searchGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,200,200,0), 0 0 4px rgba(0,200,200,.15); border-color: rgba(0,200,200,.45); }
+      50%      { box-shadow: 0 0 0 3px rgba(0,200,200,.18), 0 0 20px rgba(0,200,200,.55); border-color: rgba(0,200,200,1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quote-search, .us-search { animation: none; box-shadow: 0 0 10px rgba(0,200,200,.35); }   /* 減少動態：改成靜態微光 */
+    }
+    @media print { .quote-search, .us-search { animation: none; } }
+    .quote-print {
+      height: 40px; padding: 0 16px; border-radius: var(--r-pill);
+      border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink);
+      font: 600 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .quote-print:hover { border-color: var(--ink); }
+    .quote-brands {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      padding: 14px 32px; border-bottom: 1px solid var(--hairline);
+    }
+    .quote-brands::-webkit-scrollbar { display: none; }
+    .brand-chip {
+      flex-shrink: 0; padding: 7px 14px; border-radius: var(--r-pill);
+      border: 1px solid var(--hairline); background: transparent; color: var(--ink-2);
+      font: 600 13px var(--font); cursor: pointer; letter-spacing: .02em;
+    }
+    .brand-chip:hover { color: var(--ink); border-color: var(--ink-3); }
+    .brand-chip.is-active { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+    .quote-body {
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .quote-col { display: flex; flex-direction: column; min-width: 0; }
+    .quote-col + .quote-col { border-left: 1px solid var(--hairline); }
+    .qb { padding: 20px 32px 8px; }
+    .qb + .qb { border-top: 1px solid var(--hairline); }
+    .qb[hidden] { display: none; }
+    .qb-name {
+      font-size: 13px; font-weight: 800; letter-spacing: .14em;
+      color: var(--accent-ink); margin: 0 0 8px;
+    }
+    .qt { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .qt th {
+      text-align: left; font-size: 11px; font-weight: 600; color: var(--ink-3);
+      letter-spacing: .06em; padding: 6px 0; border-bottom: 1px solid var(--hairline);
+    }
+    .qt th.price, .qt td.price { text-align: right; }
+    .qt td { padding: 5px 0; vertical-align: top; }
+    /* 只在「型號之間」畫分隔線，同型號不同容量不畫線 */
+    .qt tbody tr:first-child td { padding-top: 11px; }
+    .qt tbody tr:last-child td { padding-bottom: 11px; }
+    .qt tbody + tbody tr:first-child td { border-top: 1px solid var(--hairline); }
+    .qt td.model { font-weight: 700; color: var(--ink); padding-right: 12px; width: 44%; }
+    .qt td.cap { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 12px; }
+    .qt td.price { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+    .qt td.price.ask { color: var(--ink-3); }   /* 「來電洽詢」：原本的灰色，粗細與大小同價錢欄（800、預設字級） */
+    .qt .promo {
+      display: inline-block; margin-top: 4px;
+      font-size: 12px; font-weight: 700; color: #c2410c;
+      background: rgba(234, 88, 12, .1); padding: 2px 8px; border-radius: 6px;
+    }
+    .qt tr[hidden] { display: none; }
+    .quote-empty { display: none; padding: 48px 32px; text-align: center; color: var(--ink-3); font-size: 14px; }
+    .quote.is-empty .quote-empty { display: block; }
+    .quote.is-empty .quote-body { display: none; }
+    .quote-foot {
+      padding: 16px 32px; border-top: 1px solid var(--hairline);
+      font-size: 12px; color: var(--ink-3); line-height: 1.7;
+      background: var(--parchment);
+    }
+    .quote-error {
+      grid-column: 1 / -1;   /* 報價區是左右兩欄，錯誤提示要橫跨整個寬度置中 */
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 48px 24px; text-align: center; color: var(--on-night-2); font-size: 14px; line-height: 1.7;
+    }
+    .quote-error i { font-size: 32px; color: var(--accent); }
+    .quote-error b { color: var(--on-night); font-size: 17px; }
+    .quote-error .btn { margin-top: 8px; }
+    /* 收合：預設只露出約一屏，底部淡出；篩選或搜尋時自動展開 */
+    .quote.is-collapsed .quote-body {
+      max-height: 920px; overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+              mask-image: linear-gradient(to bottom, #000 78%, transparent);
+    }
+    .quote-expand {
+      display: block; width: 100%; padding: 16px; border: 0;
+      border-top: 1px solid var(--hairline);
+      background: var(--canvas); color: var(--accent-ink);
+      font: 700 15px var(--font); cursor: pointer;
+    }
+    .quote-expand:hover { background: var(--parchment); }
+    .quote-expand[hidden] { display: none; }
+    @media (max-width: 900px) { .quote.is-collapsed .quote-body { max-height: 1100px; } }
+    .quote-loading { grid-column: 1 / -1; padding: 48px 32px; text-align: center; color: var(--ink-3); font-size: 14px; }
+    .quote-source { color: var(--ink-3); }
+
+    /* ── 中古機清單（深色區塊） ── */
+    .used-sheet {
+      width: 100%;
+      margin: 0 0 40px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--r-lg);
+      background: var(--night-2);
+      overflow: hidden;
+    }
+    .us-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .us-meta { display: flex; gap: 18px; font-size: 13px; color: var(--on-night-2); }
+    .us-meta b { color: var(--on-night); font-variant-numeric: tabular-nums; }
+    .us-search {
+      height: 38px; width: 220px; padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-pill);
+      background: rgba(255,255,255,.05); color: var(--on-night);
+      font: 14px var(--font); outline: none;
+    }
+    .us-search::placeholder { color: var(--on-night-2); }
+    .us-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,200,200,.2); }
+    .us-scroll { overflow-x: auto; }
+    .us-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+    .us-table th {
+      text-align: left; font-size: 12px; font-weight: 600; color: var(--on-night-2);
+      letter-spacing: .04em; padding: 12px 24px 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .us-table td { padding: 12px 24px 12px 0; color: var(--on-night); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .us-table th:first-child, .us-table td:first-child { padding-left: 24px; }
+    .us-table td:first-child { font-weight: 700; }
+    .us-table td.long { white-space: normal; min-width: 220px; max-width: 360px; color: var(--on-night-2); font-size: 13px; line-height: 1.55; }
+    /* 家電報價表：放在淺色區塊，改用頁面配色變數，深色模式自動跟著變 */
+    .home-sheet { margin: 0; background: var(--canvas); border-color: var(--hairline); }
+    .home-sheet .us-head { border-bottom-color: var(--hairline); }
+    .home-sheet .us-meta { color: var(--ink-2); }
+    .home-sheet .us-meta b, .home-sheet .us-table td { color: var(--ink); }
+    .home-sheet .us-table th { color: var(--ink-3); border-bottom-color: var(--hairline); }
+    .home-sheet .us-table td { border-bottom-color: var(--hairline); }
+    .home-sheet .us-table td.long { color: var(--ink-2); }
+    .home-sheet .us-table tbody tr:hover td { background: var(--parchment); }
+    .home-sheet .us-search { background: var(--parchment); border-color: var(--hairline); color: var(--ink); }
+    .home-sheet .us-search::placeholder { color: var(--ink-3); }
+    .home-sheet .us-search:focus { border-color: var(--accent-ink); }
+    .home-sheet .us-toggle { color: var(--accent-ink); border-top-color: var(--hairline); }
+    .home-sheet .us-toggle:hover { background: var(--parchment); }
+    .home-sheet .us-msg, .home-sheet .us-empty { color: var(--ink-3); }
+    .home-sheet[hidden] { display: none; }
+    .us-table td.num.ask { font-weight: 500; font-size: 13px; opacity: .6; }
+    .us-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .us-table td.num { font-weight: 800; }
+    .us-table tbody tr:last-child td { border-bottom: 0; }
+    .us-table tbody tr:hover td { background: rgba(255,255,255,.03); }
+    .us-msg, .us-empty { padding: 32px 24px; text-align: center; color: var(--on-night-2); font-size: 14px; }
+    .us-toggle {
+      display: block; width: 100%; padding: 14px; border: 0;
+      border-top: 1px solid rgba(255,255,255,.08);
+      background: transparent; color: var(--accent);
+      font: 600 14px var(--font); cursor: pointer;
+    }
+    .us-toggle:hover { background: rgba(255,255,255,.04); }
+    @media (max-width: 767px) {
+      .used-sheet { margin: 0 0 32px; }
+      .us-head { padding: 14px 16px; }
+      .us-search { width: 100%; }
+      .us-table th:first-child, .us-table td:first-child { padding-left: 16px; }
+    }
+    .qt .promo { color: #fdba74; background: rgba(251, 146, 60, .14); }
+    @media (max-width: 900px) {
+      .quote-body { grid-template-columns: 1fr; }
+      .quote-col + .quote-col { border-left: 0; border-top: 1px solid var(--hairline); }
+      .quote-head, .quote-brands, .qb, .quote-foot { padding-left: 20px; padding-right: 20px; }
+      .quote-tools { width: 100%; }
+      .quote-search { flex: 1; width: auto; }
+      .qt td.model { width: 40%; }
+    }
+
+    /* 列印：只印報價單 */
+    @media print {
+      header.nav, footer, .to-top, main > section:not(#phone), #phone .sec-head, .quote-tools, .quote-brands { display: none !important; }
+      :root {
+        --ink: #1d1d1f; --ink-2: #515154; --ink-3: #6e6e73;
+        --canvas: #ffffff; --parchment: #f5f5f7; --hairline: #d9d9de; --accent-ink: #007f86;
+      }
+      body { background: #fff !important; }
+      .qt .promo { color: #c2410c; background: rgba(234, 88, 12, .1); }
+      #phone { padding: 0 !important; background: #fff !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .quote { border: 0; }
+      .quote-body { max-height: none !important; -webkit-mask-image: none !important; mask-image: none !important; overflow: visible !important; }
+      .quote-expand { display: none !important; }
+      .quote-body { grid-template-columns: 1fr 1fr; }
+      .qb { break-inside: avoid; }
+      .qt { font-size: 11px; }
+      .qt td { padding: 2px 0; }
+      .qt tbody tr:first-child td { padding-top: 5px; }
+      .qt tbody tr:last-child td { padding-bottom: 5px; }
+    }
+
+    /* ============ 中古機：深色宣言區 ============ */
+    .used {
+      background: var(--night);
+      color: var(--on-night);
+      padding: 128px 0;
+    }
+    .used h2 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.12;
+      margin: 0 0 24px; max-width: 16ch;
+    }
+    .used h2 em { font-style: normal; color: var(--accent); }
+    .used-lead { color: var(--on-night-2); font-size: 18px; line-height: 1.7; max-width: 52ch; margin: 0 0 64px; }
+    .used-points {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 48px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 56px;
+    }
+    .used-points i { font-size: 30px; color: var(--accent); margin-bottom: 16px; display: block; }
+    .used-points b { display: block; font-size: 19px; margin-bottom: 8px; }
+    .used-points span { color: var(--on-night-2); font-size: 15px; line-height: 1.65; }
+    .used-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 767px) {
+      .used { padding: 80px 0; }
+      .used-points { grid-template-columns: 1fr; gap: 32px; }
+      .used-lead { margin-bottom: 40px; }
+    }
+
+    /* ============ 家電：橫向滑動列 ============ */
+    /* 家電主視覺 */
+    .home-feature { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+    .home-visual {
+      display: block; width: 100%; max-width: 760px;   /* 圖片大小：改這個數字 */
+      border-radius: var(--r-lg); overflow: hidden;
+      background: var(--canvas);
+      box-shadow: 0 24px 60px rgba(20, 30, 40, .10);
+      transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+    }
+    .home-visual img { width: 100%; height: auto; display: block; }
+    .home-visual:hover { transform: translateY(-4px); box-shadow: 0 32px 72px rgba(20, 30, 40, .14); }
+    .home-visual.is-missing { display: none; }   /* 圖片讀不到時隱藏，只留按鈕 */
+    /* 大尺寸按鈕：沿用 btn-ink 配色，只加大尺寸與層次 */
+    .btn-xl {
+      padding: 18px 44px; font-size: 18px; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(20, 30, 40, .22);
+    }
+    .btn-xl i { transition: transform .3s var(--ease); }
+    .btn-xl:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(20, 30, 40, .28); }
+    .btn-xl.btn-outline-accent, .btn-xl.btn-outline-accent:hover { box-shadow: none; }
+    .btn-xl:hover i { transform: translateX(4px); }
+    @media (max-width: 767px) {
+      .home-feature { gap: 24px; }
+      .btn-xl { width: 100%; padding: 16px 24px; }
+    }
+
+    /* ============ FAQ + 聯絡 ============ */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; }
+    .contact-card {
+      border-radius: var(--r-lg);
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      padding: 32px;
+    }
+    .contact-card h3 { font-size: 22px; font-weight: 700; margin: 0 0 20px; }
+    .contact-row { display: grid; grid-template-columns: 28px 1fr; gap: 12px; margin-bottom: 16px; font-size: 16px; }
+    .contact-row i { font-size: 20px; color: var(--accent-ink); margin-top: 2px; }
+    .contact-row a { color: var(--ink); font-weight: 600; }
+    .faq-item { border-bottom: 1px solid var(--hairline); }
+    .faq-item:first-child { border-top: 1px solid var(--hairline); }
+    .faq-q {
+      width: 100%;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 22px 0;
+      background: none; border: 0; color: var(--ink);
+      font: 600 16px/1.5 var(--font);
+      text-align: left; cursor: pointer;
+    }
+    .faq-q i { transition: transform .3s var(--ease); color: var(--ink-3); flex-shrink: 0; }
+    .faq-a {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows .35s var(--ease);
+    }
+    .faq-a > div { overflow: hidden; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+    .faq-item.open .faq-a { grid-template-rows: 1fr; }
+    .faq-item.open .faq-a > div { padding-bottom: 22px; }
+    .faq-item.open .faq-q i { transform: rotate(45deg); }
+    @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+    /* ============ Footer ============ */
+    .footer { background: var(--night); color: var(--on-night-2); padding: 48px 0; font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+    .footer-credit { margin-top: 20px; font-size: 11px; color: rgba(161,161,166,.6); }
+    .footer-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .footer .brand { color: var(--on-night); }
+    .footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer nav a:hover { color: var(--on-night); }
+
+    /* ============ Back to top ============ */
+    .to-top {
+      position: fixed; right: 20px; bottom: 24px; z-index: 900;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--ink); color: var(--canvas);
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity .3s var(--ease), transform .3s var(--ease);
+    }
+    .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* ============ Reveal ============ */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .home-visual:hover, .btn-xl:hover { transform: none; }
+      * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="./shop/shop.css?v=2">
+</head>
+<body>
+<div class="demo-banner" role="note"><i class="ph-bold ph-flask"></i><b>展示用網站</b>付款使用綠界測試環境，不會真的扣款。測試信用卡 <code>4311-9522-2222-2222</code>，有效期限任一未來月份，安全碼 <code>222</code>。</div>
+
+<!-- ══ 凍結導覽列 ══ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="展示用商店 回到頂部">
+      <i class="ph-bold ph-storefront" style="font-size:40px;color:var(--accent)" aria-hidden="true"></i>
+      展示用商店
+    </a>
+    <nav class="tabs" aria-label="主要分類">
+      <a class="tab" href="#sim" data-tab="sim">門號</a>
+      <a class="tab" href="#phone" data-tab="phone">手機/穿戴</a>
+      <a class="tab" href="#used" data-tab="used">中古機</a>
+      <a class="tab" href="#home" data-tab="home">家電</a>
+    </nav>
+    <div class="nav-cta line-menu" id="lineMenu">
+      <button type="button" class="btn btn-accent btn-sm line-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lineMenuList">
+        <i class="ph-bold ph-chat-circle-dots"></i>聯絡客服（展示用）<i class="ph-bold ph-caret-down line-caret"></i>
+      </button>
+      <div class="line-menu-list" id="lineMenuList" role="menu" hidden></div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ══ HERO：全螢幕 3D ══ -->
+  <section class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max 3D 模型，緩慢旋轉展示背面"></canvas>
+    <div class="hero-loading" aria-hidden="true">載入 3D 中<div class="bar"><i id="loadBar"></i></div></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="wrap hero-content">
+      <div class="hero-copy reveal">
+        <h1>展示用商店</h1>
+        <h2>促銷活動</h2>
+        <p class="hero-sub">每月與固定活動同步進行！</p>
+        <!-- 促銷項目：內容來自 Google 試算表（網址設定在 SHEET_URLS.promo）
+             下面這兩項是「讀不到試算表時」的備用內容 -->
+        <dl class="hero-stats" id="heroPromos">
+           
+        </dl>
+        <div class="hero-ctas">
+         
+        </div>
+        <!-- 營業時間：一條橫向資訊列（與下方出貨卡片刻意用不同形式，避免混在一起） -->
+        <div class="biz-hours" aria-label="營業時間">
+          <span class="biz-hours-label"><i class="ph-bold ph-clock"></i>營業時間</span>
+          <span class="biz-hours-item">週一～週六 <b>12:00–20:00</b></span>
+          <span class="biz-hours-item">週日 <b>13:00–17:00</b></span>
+        </div>
+        <!-- 當日出貨截止時間：改時間或地區直接改下面的 <li> -->
+        <div class="ship-cutoff" aria-label="當日出貨截止時間">
+          <div class="ship-cutoff-head"><i class="ph-bold ph-truck"></i>當日出貨<span>截止前下單，當天安排出貨</span></div>
+          <ul>
+            <li>大台中區<time>18:30<small>前</small></time></li>
+            <li>彰化市、南投縣市<time>16:00<small>前</small></time></li>
+            <li>其他縣市<time>15:30<small>前</small></time></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-vtag" aria-label="iPhone 18 現正熱賣中"><span class="n">18</span>現正熱賣中</div>
+    <div class="hero-under">
+      <div class="hero-hint" aria-hidden="true"><i class="ph ph-hand-grabbing"></i> 拖曳旋轉</div>
+      <p class="hero-disclaimer">本網站與 Apple Inc. 無任何官方關聯，iPhone 為 Apple Inc. 之註冊商標。</p>
+    </div>
+  </section>
+
+  <!-- ══ 門號 ══ -->
+  <section class="sec" id="sim">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        
+        <h2>遠傳、中華電信</h2>
+        <!-- 更新日期讀 Google 試算表（SHEET_URLS.simDate）；讀不到時顯示上次讀到的日期，沒有紀錄則顯示「—」 -->
+        <p>最新更新日期 <span id="simDate">讀取中…</span></p>
+      </div>
+
+      <div class="carrier reveal">
+        <div class="carrier-switch" role="tablist" aria-label="選擇電信商">
+          <button class="carrier-btn is-active" role="tab" aria-selected="true" data-carrier="fet">
+            <span class="name">遠傳電信公版</span>
+            <span class="svc">新辦・攜碼</span>
+          </button>
+          <button class="carrier-btn" role="tab" aria-selected="false" data-carrier="cht">
+            <span class="name">中華電信公版</span>
+            <span class="svc">新辦・攜碼・續約</span>
+          </button>
+        </div>
+        <div class="carrier-panel" id="carrierPanel" role="tabpanel" aria-live="polite"></div>
+      </div>
+
+      <div class="steps reveal">
+        <div class="step"><i class="ph ph-identification-card"></i><b>促案選擇更新</b><span>請洽內勤業務</span></div>
+        <div class="step"><i class="ph ph-shopping-cart"></i><b>線上下單</b><span>加入購物車，信用卡、ATM、超商代碼付款（展示用：綠界測試環境）</span></div>
+        <div class="step"><i class="ph ph-storefront"></i><b>中華紙本件</b><span>續約作業僅周一至周五，假日無續約作業。<br>周一至周六當天下午4點前通知派車收件<br>黑貓會於當日過去收件。</span></div>
+    </div>
+  </section>
+
+  <!-- ══ 手機 ══ -->
+  <section class="sec sec-parchment" id="phone">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>新機現金盤</h2>
+        <p>各大品牌穩定供貨。</p>
+      </div>
+
+      <div class="quote reveal" id="quote">
+        <div class="quote-head">
+          <div>
+            <h3 class="quote-title">新機現金報價單</h3>
+            <p class="quote-meta">
+              <span>報價日期 <b id="quoteDate">-</b></span>
+              <span>單位 新台幣（元）</span>
+              <span>共 <b id="quoteCount">0</b> 項</span>
+              <span id="quoteSource" class="quote-source"></span>
+            </p>
+          </div>
+          <div class="quote-tools">
+            <input class="quote-search" id="quoteSearch" type="search" placeholder="搜尋型號，例如 S26、17 Pro" aria-label="搜尋型號">
+            <button class="quote-print" type="button" id="quotePrint"><i class="ph ph-printer"></i>列印 / 存 PDF</button>
+          </div>
+        </div>
+        <div class="quote-brands" id="quoteBrands" role="tablist" aria-label="品牌篩選"></div>
+        <div class="quote-body" id="quoteBody"><div class="quote-loading">報價單載入中…</div></div>
+        <button type="button" class="quote-expand" id="quoteExpand" hidden>展開完整報價單</button>
+        <div class="quote-empty">找不到符合的機型，換個關鍵字試試，或直接來電詢問。</div>
+        <div class="quote-foot">價格欄顯示「來電洽詢」者請來電或 LINE 詢價。報價依當日市場行情調整，實際以成交時報價為準。</div>
+      </div>
+
+<!-- ╔══════════════════════════════════════════════════════════════════╗
+     ║  報價單「離線備份」資料：平常網頁讀 Google 試算表，讀不到時才用這份        ║
+     ║                                                                    ║
+     ║  更新方法：                                                          ║
+     ║   1. 在 Excel 報價單選取 A1 到 J 欄最後一列（含日期與表頭）並複製             ║
+     ║   2. 刪掉下方 <script> 與 </script> 之間的舊內容，直接貼上                  ║
+     ║   3. 存檔，重新整理網頁                                                 ║
+     ║                                                                    ║
+     ║  規則（與 Excel 相同，不需另外整理）：                                    ║
+     ║   - 欄位用 Tab 分隔：A品牌 B型號 C容量 D價格 E促銷 ｜ G品牌 H型號 I容量 J價格  ║
+     ║   - 型號空白 = 沿用上一列型號；品牌空白 = 沿用上一個品牌                      ║
+     ║   - 價格空白 = 網頁顯示「來電洽詢」                                       ║
+     ║   - 第一列的日期（例如 2026/09/29）會自動顯示為報價日期                       ║
+     ║  注意：用記事本或 VS Code 貼上，不要用會把 Tab 轉成空白的編輯器                 ║
+     ╚══════════════════════════════════════════════════════════════════╝ -->
+<script type="text/plain" id="quoteData">
+</script>
+    </div>
+  </section>
+
+  <!-- ══ 中古機 ══ -->
+  <section class="used" id="used">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>中古機</h2>
+  <p class="used-lead">Line聯繫內勤業務查看中古機機況</p>
+<div class="used-points reveal">
+
+        <div><i class="ph ph-seal-check"></i><b>貨源乾淨</b><span>來源可追溯，不收來路不明的機器。</span></div>
+        <div><i class="ph ph-hand-coins"></i><b>價格透明</b><span>依機況與市價報價。</span></div>
+      </div>
+
+      <!-- 中古機清單：資料來自 Google 試算表（網址設定在 SHEET_URLS.usedPhone）
+           注意：要放在 used-points 外面，放進去會變成格子裡的一格而被擠到右側 -->
+      <div class="used-sheet" id="usedSheet"><div class="us-msg">中古機清單載入中…</div></div>
+      <!-- 洽詢按鈕：與凍結欄同一套「LINE 各區內勤業務」下拉選單（清單在 JS 的 LINE_REGIONS） -->
+      <div class="used-ctas">
+        <button type="button" class="btn btn-accent line-trigger" aria-haspopup="true" aria-expanded="false"><i class="ph-bold ph-chat-circle-dots"></i>聯絡客服（展示用）<i class="ph-bold ph-caret-down line-caret"></i></button>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 家電 ══ -->
+  <section class="sec sec-parchment" id="home">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>家電大集合</h2>
+        <p>吸塵器、廚房家電到影音設備，原廠保固。</p>
+      </div>
+
+      <!-- 家電主視覺：圖片和按鈕都連到家電專頁。換網址時改下面兩個 href；換圖片改 img 的 src -->
+      <div class="home-feature reveal">
+        <a class="home-visual" href="#home" aria-label="前往家電專頁">
+          <img src="./img/family1.png" alt="展示用家電大集合" loading="lazy" decoding="async"
+               onerror="this.closest('.home-visual').classList.add('is-missing')">
+        </a>
+        <!-- 家電報價表：資料來自 Google 試算表（網址設定在 SHEET_URLS.appliance） -->
+        <div class="used-sheet home-sheet" id="homeSheet"><div class="us-msg">家電報價載入中…</div></div>
+        <a class="btn btn-outline-accent btn-xl home-all" href="#home">
+          看全部家電 <i class="ph-bold ph-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FAQ + 聯絡 ══ -->
+  <section class="sec" id="contact">
+    <div class="wrap contact-grid">
+      <div class="reveal">
+        <div class="sec-head" style="margin-bottom:32px;">
+          <h2>常見問題</h2>
+        </div>
+        <div class="contact-card">
+          <h3>總部資訊</h3>
+          <div class="contact-row"><i class="ph ph-chat-circle-dots"></i><button type="button" class="contact-link line-trigger" aria-haspopup="true" aria-expanded="false">聯絡客服（展示用）<i class="ph-bold ph-caret-down line-caret"></i></button></div>
+          <div class="contact-row"><i class="ph ph-map-pin"></i><span>（展示用，無實體地址）</span></div>
+        </div>
+      </div>
+
+      <div class="reveal" id="faq">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">家電運費由誰負擔？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>由本店負擔。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">門號與手機相關運費？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>皆由本店負擔。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">佣金何時撥款？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>門號「開通後」，每週一確認遠傳或中華後端審件是否沒問題，若後端審件沒問題週二統一給會計明細，週三會計作帳，週四匯款，若遇到國定假日/天災假/員工教育訓練，匯款日會提前或延後。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">手機怎麼交易？<i class="ph ph-plus"></i></button>
+          <div class="faq-a"><div>1.台中區域手機現場收現或現場匯款，外縣市先匯款後出機。<br>2.門號產出的佣金，抵銷等值貨款。</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span class="brand"><i class="ph-bold ph-storefront" style="font-size:40px;color:var(--accent)" aria-hidden="true"></i>展示用商店</span>
+    <nav aria-label="頁尾導覽">
+      <a href="#sim">門號</a><a href="#phone">手機</a><a href="#used">中古機</a><a href="#home">家電</a>
+    </nav>
+    <span>© 2026 展示用商店</span>
+  </div>
+  <!-- CC BY 4.0 授權規定必須標示作者與來源，刪除即違反授權條款 -->
+  <div class="wrap footer-credit">
+    3D 模型 <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78" target="_blank" rel="noopener">iPhone 18 Pro Max</a>
+    by <a href="https://sketchfab.com/Riju.mandal" target="_blank" rel="noopener">Pro Animator</a>,
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改
+    <br>本頁為展示用網站，不做流量追蹤；商品與價格僅供示範，付款使用綠界測試環境，不會真的扣款。</div>
+</footer>
+
+<a class="to-top" id="toTop" href="#top" aria-label="回到頂部"><i class="ph-bold ph-arrow-up"></i></a>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 門號面板 ── */
+  /* 備援電話：LINE_REGIONS 某區 url 留空時，點該區改撥這支電話
+     （全站「聯絡客服（展示用）」按鈕都已改成各區下拉選單） */
+  const CONTACT_URL = '#';
+  document.querySelectorAll('[data-contact]').forEach(a => { a.href = CONTACT_URL; });
+
+  /* ══════════════════════════════════════════════════════════════
+     LINE 各區內勤業務（後期維護只改這裡）
+     url：貼上該區的 LINE 連結（例如 https://lin.ee/xxxx 或 LINE 連結）
+     url 留空時，點擊會先改撥 CONTACT_URL 的電話，選單上會標示「待設定」
+     ══════════════════════════════════════════════════════════════ */
+  const LINE_REGIONS = [
+    { name: 'A區', area: '苗栗縣市<br>台中(沙鹿、龍井、大肚、大甲、清水、后里、豐原、潭子、東勢)', url: '' },
+    { name: 'B區', area: '雲林縣<br>台中(西區、南屯、南區、烏日)',                           url: '' },
+    { name: 'C區', area: '南投縣市<br>台中(西屯、中區、東區、大里、霧峰)',                     url: '' },
+    { name: 'D區', area: '台中(北區、北屯、太平)',                                     url: '' },
+    { name: '嘉義以南', area: '',                                                 url: '' },
+    { name: '新竹以北', area: '',                                                 url: '' },
+    { name: '彰化縣市', area: '',                                                 url: '' }
+  ];
+  (function initLineMenu() {
+    const wrap = document.getElementById('lineMenu');
+    if (!wrap) return;
+    const btn = wrap.querySelector('.line-menu-btn');
+    const list = wrap.querySelector('.line-menu-list');
+    const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    list.innerHTML = buildLineMenuHTML();
+    initFloatLineMenu();
+    function buildLineMenuHTML() { return '<div class="line-menu-head">請選擇您所在的區域</div>' + LINE_REGIONS.map(r => {
+      const href = r.url || CONTACT_URL;
+      const ext = /^https?:/.test(href);
+      return `<a class="line-item${r.url ? '' : ' is-pending'}" role="menuitem" href="${e(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>
+        <span class="line-item-icon"><i class="ph-bold ph-chat-circle-dots"></i></span>
+        <span><b>${e(r.name)}</b>${r.area || !r.url ? `<small>${e(r.area).replace(/&lt;br\s*\/?&gt;/gi, '<br>')}</small>` : ''}</span>
+        <i class="ph-bold ph-arrow-up-right go"></i>
+      </a>`;
+    }).join(''); }
+
+    /* 內文按鈕（.line-trigger）共用的浮動選單：開在按鈕正下方，下方空間不夠就往上開 */
+    function initFloatLineMenu() {
+      const triggers = [...document.querySelectorAll('.line-trigger')];
+      if (!triggers.length) return;
+      const fl = document.createElement('div');
+      fl.className = 'line-menu-list is-float'; fl.id = 'lineMenuFloat';
+      fl.setAttribute('role', 'menu'); fl.hidden = true; fl.innerHTML = buildLineMenuHTML();
+      document.body.appendChild(fl);
+      let cur = null;
+      const fItems = () => [...fl.querySelectorAll('.line-item')];
+      function place(t) {
+        const r = t.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+        const w = fl.offsetWidth, h = fl.offsetHeight;
+        const left = Math.min(Math.max(16, r.left), vw - 16 - w);
+        /* 下方放得下 → 往下開；下方不夠但上方放得下 → 往上開；都不夠 → 往下開並捲動到看得見 */
+        const navB = document.querySelector('.nav')?.getBoundingClientRect().bottom || 0;   // 不可蓋到凍結欄
+        const below = innerHeight - r.bottom, up = below < h + 16 && r.top - navB >= h + 16;
+        fl.classList.toggle('is-up', up);
+        fl.style.left = (left + scrollX) + 'px';
+        fl.style.top = ((up ? r.top - h - 10 : r.bottom + 10) + scrollY) + 'px';
+      }
+      function fOpen(t) {
+        if (cur) fClose();
+        cur = t; fl.dataset.source = t.closest('section')?.id || 'page';
+        fl.hidden = false; place(t);
+        const fr = fl.getBoundingClientRect();
+        if (fr.bottom > innerHeight - 8) scrollBy({ top: fr.bottom - innerHeight + 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+        t.classList.add('is-open'); t.setAttribute('aria-expanded', 'true');
+        fItems()[0]?.focus({ preventScroll: true });
+      }
+      function fClose(focusBtn) {
+        if (!cur) return;
+        const t = cur; cur = null; fl.hidden = true;
+        t.classList.remove('is-open'); t.setAttribute('aria-expanded', 'false');
+        if (focusBtn) t.focus();
+      }
+      triggers.forEach(t => {
+        t.setAttribute('aria-controls', 'lineMenuFloat');
+        t.addEventListener('click', () => (cur === t ? fClose() : fOpen(t)));
+        t.addEventListener('keydown', ev => { if (ev.key === 'ArrowDown' && cur !== t) { ev.preventDefault(); fOpen(t); } });
+      });
+      /* capture 階段：連凍結欄按鈕（會 stopPropagation）被點時也能關掉 */
+      document.addEventListener('click', ev => {
+        if (cur && !fl.contains(ev.target) && !cur.contains(ev.target)) fClose();
+      }, true);
+      fl.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { fClose(true); return; }
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          const all = fItems(), i = all.indexOf(document.activeElement);
+          all[(i + (ev.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus();
+        }
+      });
+      fl.addEventListener('click', ev => { if (ev.target.closest('.line-item')) fClose(); });
+      addEventListener('resize', () => fClose());
+    }
+
+    const items = () => [...list.querySelectorAll('.line-item')];
+    function open() {
+      list.hidden = false; wrap.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
+      items()[0]?.focus({ preventScroll: true });
+    }
+    function close(focusBtn) {
+      if (list.hidden) return;
+      list.hidden = true; wrap.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false');
+      if (focusBtn) btn.focus();
+    }
+    btn.addEventListener('click', ev => { ev.stopPropagation(); list.hidden ? open() : close(); });
+    document.addEventListener('click', ev => { if (!wrap.contains(ev.target)) close(); });
+    wrap.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') { close(true); return; }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (list.hidden) { open(); return; }
+        const all = items(), i = all.indexOf(document.activeElement);
+        all[(i + (ev.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus();
+      }
+    });
+    list.addEventListener('click', ev => { if (ev.target.closest('.line-item')) close(); });
+  })();
+
+  const CARRIERS = {
+    fet: {
+      title: '遠傳',
+      items: [
+        ['ph-sim-card', '新辦', ''],
+        ['ph-arrows-left-right', '攜碼', '']
+      ]
+    },
+    cht: {
+      title: '中華電信',
+      items: [
+        ['ph-sim-card', '新辦', ''],
+        ['ph-arrows-left-right', '攜碼', ''],
+        ['ph-arrows-clockwise', '續約', '']
+      ]
+    }
+  };
+  /* ══════════════════════════════════════════════════════════════
+     公版佣金圖片（後期維護只改這裡）
+     直接貼 Google 雲端硬碟的「共用連結」即可，程式會自動轉成可顯示的圖片網址。
+     圖片在雲端換新內容（同一個檔案、用「管理版本」上傳新版）時，連結不用改。
+     注意：雲端檔案的共用權限必須是「知道連結的任何人」。
+     ══════════════════════════════════════════════════════════════ */
+  const CARRIER_IMAGES = {
+    // fet: 'https://drive.google.com/file/d/1fhxncK1QiaeGkgDG6U-Td0W765nKEuFG/view?usp=sharing',   // 要恢復遠傳佣金圖就把這行開頭的 // 拿掉
+  };
+  const driveId = url => (url.match(/\/d\/([\w-]{20,})/) || url.match(/[?&]id=([\w-]{20,})/) || [])[1];
+  function carrierImage(key) {
+    const link = CARRIER_IMAGES[key];
+    const id = link && driveId(link);
+    if (!id) return '';
+    // sz=w2400：要求 2400px 寬的版本，高解析螢幕也清晰；讀不到時改用第二種網址
+    const src = `https://drive.google.com/thumbnail?id=${id}&sz=w2400`;
+    const alt = `https://lh3.googleusercontent.com/d/${id}=w2400`;
+    return `
+      <a class="carrier-img" href="${link}" target="_blank" rel="noopener" title="點擊開啟原圖">
+        <img src="${src}" alt="${CARRIERS[key].title} 公版佣金表" loading="lazy" decoding="async"
+             onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='${alt}';}else{this.closest('.carrier-img').classList.add('is-missing');}">
+        <span class="carrier-img-hint"><i class="ph ph-magnifying-glass-plus"></i> 點擊放大</span>
+        <span class="carrier-img-error">
+          <i class="ph ph-image-broken"></i>
+          <b>佣金圖暫時無法顯示</b>點整個框可開啟雲端原圖
+          <span class="carrier-img-retry" role="button" tabindex="0"
+                onclick="event.preventDefault();event.stopPropagation();var a=this.closest('.carrier-img'),im=a.querySelector('img');a.classList.remove('is-missing');delete im.dataset.retry;im.src='${src}'+'&t='+Date.now();"><i class="ph-bold ph-arrow-clockwise"></i>重新載入</span>
+        </span>
+      </a>`;
+  }
+
+  const panel = document.getElementById('carrierPanel');
+  function renderCarrier(key) {
+    const c = CARRIERS[key];
+    const img = carrierImage(key);
+    if (img) {
+      panel.innerHTML = `
+        <div class="panel-fade">
+           <h3>${c.title} 公版</h3>
+        <h3>加碼速另洽內勤業務</h3>
+          ${img}
+        </div>`;
+      return;
+    }
+    panel.innerHTML = `
+      <div class="panel-fade">
+         <h3>${c.title} </h3>
+ <h3>公版與加碼請洽詢內勤業務</h3>
+        <ul class="svc-list">
+          ${c.items.map(([ic, t, d]) => `<li><i class="ph ${ic}"></i><div><b>${t}</b><span>${d}</span></div></li>`).join('')}
+        </ul>
+      </div>
+      `;
+  }
+  document.querySelectorAll('.carrier-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.carrier-btn').forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-selected', b === btn);
+      });
+      renderCarrier(btn.dataset.carrier);
+    });
+  });
+  renderCarrier('fet');
+
+
+  /* ══════════════════════════════════════════════════════════════
+     雲端資料設定（後期維護只需要改 Google 試算表，不用動這裡）
+     若重新發布換了網址，只改下面兩行
+     ══════════════════════════════════════════════════════════════ */
+  const SHEET_URLS = {
+    newPhone:  'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ-eyYXj7ugRKnEY0_a0XigyUf6Mtn44nvu6p19qcJxA_rBmwYeCVAqqMUvJek-Q/pub?output=csv',
+    usedPhone: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTgYLobnsGF8DqZSa0Sb0oDtGP3jyvnbW7CL_lxAIImdJoeDpxTqlaghv8zlBjdrA/pub?output=csv',
+    // 家電報價：目前這個網址的內容是中古機資料（暫代展示用），之後換成家電分頁的發布網址即可
+    appliance: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl2U0C56wcQXQ15UJdb5_6Hx2_sy6ufuHyQbRJDCgyIhxSEMcyMWKvHOS2AoB5IQ/pub?output=csv',
+    // 首頁促銷項目：試算表共用設為「知道連結的任何人＝檢視者」即可讀取，不必另外發布
+    // 試算表有多個分頁時，在網址最後加 &sheet=分頁名稱
+    // 門號公版佣金圖的更新日期：試算表 A1 寫「更新日期」，A2 寫日期（例如 2026/10/1）
+    simDate:   'https://docs.google.com/spreadsheets/d/e/2PACX-1vQER5pl-OrWVmZlMV_DuqVEqoN40wlKMJsPidb1EK6YpmTsJYtV-NWOgI1GjGryfHIDrxzKJUfo3One/pub?output=csv',
+    // 依序嘗試，前一個讀不到才試下一個；第一個是「發布到網路」的 CSV（最穩），後兩個是備援
+    promo: [
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuo6fcQrgM_5SjxdrpO0cv7Sc-zsMd0IXGO7VbOwLR7yFfzCo7efGdWRAIjLoq847ArcDhu6Unm0RX/pub?output=csv',
+      'https://docs.google.com/spreadsheets/d/1VN6GLgcG7lJxeyfpP6jAeqjwlAeT4mAdL9JS7KTjHIY/gviz/tq?tqx=out:csv',
+      'https://docs.google.com/spreadsheets/d/1VN6GLgcG7lJxeyfpP6jAeqjwlAeT4mAdL9JS7KTjHIY/export?format=csv'
+    ]
+  };
+
+  /* 讀取 Google 試算表發布的 CSV；逾時或失敗回傳 null */
+  async function fetchSheet(url, timeoutMs = 8000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (/^\s*</.test(text)) throw new Error('回傳的是網頁不是 CSV（可能已取消發布）');
+      return parseCSV(text);
+    } catch (err) {
+      console.warn('[試算表] 讀取失敗', url, err);
+      window.hgTrack?.('sheet_load_error', {
+        sheet: Object.keys(SHEET_URLS).find(k => [].concat(SHEET_URLS[k]).includes(url)) || 'unknown',
+        reason: String(err?.message || err).slice(0, 100)
+      });
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  /* CSV 解析：支援引號內含逗號、換行、雙引號跳脫 */
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const escHTML = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  /* 今天日期（台灣時區），格式 2026/10/05；手機報價、中古機的「更新日期」顯示今天（門號公版改回讀試算表） */
+  const todayTW = () => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(new Date()).replace(/-/g, '/');
+
+  /* ── 新機現金報價單 ──
+     左半部 A~E 欄、右半部 G~J 欄各自是一份清單，桌機版照試算表左右兩欄排版 */
+  function renderQuote(rows, source) {
+    const root = document.getElementById('quote');
+    const SIDES = [
+      { side: 0, brand: 0, model: 1, cap: 2, price: 3, promo: 4 },   // A~E
+      { side: 1, brand: 6, model: 7, cap: 8, price: 9, promo: -1 }   // G~J
+    ];
+    const clean = v => (v || '').replace(/\s+/g, ' ').trim();
+    const fmtPrice = v => v.replace(/\d{4,}/g, n => Number(n).toLocaleString('en-US'))
+                           .replace(/^([^\d\s]+)(\d)/, '$1 $2');     // 銀41800 → 銀 41,800
+
+    let date = '';
+    const brands = [];            // { name, side, firstRow, models: [{ name, rows: [{cap, price, promo}] }] }
+    const state = SIDES.map(() => ({ brand: null, model: null }));
+
+    let dateDone = false;
+    rows.forEach((cols, rowIdx) => {
+      const line = cols.join(' ');
+      if (!line.trim()) return;
+      // 第一個非空白列 = 試算表第 1 列，報價日期直接取第一欄 (A1) 的內容，不論格式
+      if (!dateDone) { dateDone = true; date = clean(cols[0]); return; }
+      if (/品\s*牌/.test(line) && /型\s*號/.test(line)) return;   // 表頭
+
+      SIDES.forEach((def, i) => {
+        const st = state[i];
+        const brandName = clean(cols[def.brand]);
+        const modelName = clean(cols[def.model]);
+        const cap = clean(cols[def.cap]);
+        const price = clean(cols[def.price]);
+        const promo = def.promo >= 0 ? clean(cols[def.promo]) : '';
+
+        if (brandName) {
+          let b = brands.find(x => x.name === brandName && x.side === def.side);
+          if (!b) { b = { name: brandName, side: def.side, firstRow: rowIdx, models: [] }; brands.push(b); }
+          // 品牌寫在延續列（型號空白）時，代表這組型號屬於新品牌（例如 Excel 中 Google 標在 Pixel 10a 的下一列）
+          if (!modelName && st.model && st.brand && st.brand !== b) {
+            st.brand.models.splice(st.brand.models.indexOf(st.model), 1);
+            b.models.push(st.model);
+          }
+          st.brand = b;
+        }
+        if (!st.brand) return;
+        if (modelName) {
+          st.model = { name: modelName, rows: [] };
+          st.brand.models.push(st.model);
+        }
+        if (!st.model || (!cap && !price && !promo)) return;
+        st.model.rows.push({ cap, price, promo });
+      });
+    });
+
+    const total = brands.reduce((n, b) => n + b.models.reduce((m, md) => m + md.rows.length, 0), 0);
+    if (!total) {
+      // 技術原因只記錄在主控台與 GA4，畫面上顯示給客人看的說法
+      console.warn('[報價單] 資料格式無法辨識：請確認試算表欄位順序與原本相同（A~E 左半、G~J 右半）');
+      window.hgTrack?.('quote_parse_error', { source });
+      root.querySelector('.quote-body').innerHTML = `<div class="quote-error">
+        <i class="ph ph-clock-countdown"></i>
+        <b>報價更新中</b>
+        <span>最新報價整理中，請稍後再重新整理，或直接 LINE 洽詢各區內勤業務。</span>
+        <button type="button" class="btn btn-accent btn-sm" onclick="event.stopPropagation();document.querySelector('.line-menu-btn')?.click();">LINE 洽詢報價</button>
+      </div>`;
+      return;
+    }
+    document.getElementById('quoteDate').textContent = todayTW();   // 改顯示今天日期（試算表 A1 的日期不再顯示）
+    document.getElementById('quoteSource').textContent = source;
+    document.getElementById('quoteCount').textContent = total;
+
+    const esc = t => t.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const renderBrand = b => `
+      <section class="qb" data-brand="${esc(b.name)}">
+        <h4 class="qb-name">${esc(b.name)}</h4>
+        <table class="qt">
+          <thead><tr><th>型號</th><th>容量</th><th class="price">價格</th></tr></thead>
+          ${b.models.map(md => `<tbody data-q="${esc((b.name + ' ' + md.name).toLowerCase())}">` +
+            md.rows.map((r, i) => `
+              <tr class="${i ? 'cont' : ''}">
+                ${i === 0 ? `<td class="model" rowspan="${md.rows.length}">${esc(md.name)}</td>` : ''}
+                <td class="cap">${esc(r.cap)}</td>
+                <td class="price${r.price ? '' : ' ask'}">${r.price ? esc(fmtPrice(r.price)) : '來電洽詢'}${r.promo ? `<br><span class="promo">促銷 ${esc(fmtPrice(r.promo))}</span>` : ''}</td>
+              </tr>`).join('') + '</tbody>').join('')}
+        </table>
+      </section>`;
+    const body = document.getElementById('quoteBody');
+    body.innerHTML = [0, 1].map(side =>
+      `<div class="quote-col">${brands.filter(b => b.side === side && b.models.length).map(renderBrand).join('')}</div>`).join('');
+
+    /* 品牌篩選 + 型號搜尋 */
+    const order = brands.filter(b => b.models.length).sort((a, b) => a.firstRow - b.firstRow || a.side - b.side);
+    const chips = document.getElementById('quoteBrands');
+    chips.innerHTML = ['全部', ...order.map(b => b.name)].map((n, i) =>
+      `<button type="button" class="brand-chip${i ? '' : ' is-active'}" data-brand="${i ? esc(n) : ''}">${esc(n)}</button>`).join('');
+    let activeBrand = '';
+    const search = document.getElementById('quoteSearch');
+    function applyFilter() {
+      const q = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      let shown = 0;
+      body.querySelectorAll('.qb').forEach(sec => {
+        const brandOk = !activeBrand || sec.dataset.brand === activeBrand;
+        let any = false;
+        sec.querySelectorAll('tbody').forEach(tb => {
+          const ok = brandOk && (!q || tb.dataset.q.includes(q));
+          tb.hidden = !ok; if (ok) any = true;
+        });
+        sec.hidden = !any; if (any) shown++;
+      });
+      body.querySelectorAll('.quote-col').forEach(col => {
+        col.style.display = col.querySelector('.qb:not([hidden])') ? '' : 'none';
+      });
+      root.classList.toggle('is-empty', shown === 0);
+      syncCollapse();
+    }
+    /* 收合控制：只有「全部 + 無搜尋 + 未手動展開」才收合 */
+    const expandBtn = document.getElementById('quoteExpand');
+    let userExpanded = false;
+    function syncCollapse() {
+      const filtering = !!activeBrand || !!search.value.trim();
+      const tall = body.scrollHeight > 1200;
+      const collapse = tall && !filtering && !userExpanded;
+      root.classList.toggle('is-collapsed', collapse);
+      expandBtn.hidden = !tall || filtering;
+      expandBtn.textContent = userExpanded ? '收合報價單' : `展開完整報價單（共 ${total} 項）`;
+    }
+    expandBtn.addEventListener('click', () => {
+      userExpanded = !userExpanded;
+      syncCollapse();
+      if (!userExpanded) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    chips.addEventListener('click', e => {
+      const btn = e.target.closest('.brand-chip'); if (!btn) return;
+      activeBrand = btn.dataset.brand;
+      chips.querySelectorAll('.brand-chip').forEach(c => c.classList.toggle('is-active', c === btn));
+      applyFilter();
+    });
+    search.addEventListener('input', applyFilter);
+    document.getElementById('quotePrint').addEventListener('click', () => window.print());
+    syncCollapse();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     首頁促銷項目（紅框）：改 Google 試算表就好，不用動程式
+     試算表格式（第 1 列是表頭，第 2 列起每一列 = 一個促銷項目）：
+       A 欄 標題   ｜ B 欄 大字    ｜ C 欄 單位
+       新機自取折價 ｜ 100         ｜ 元
+       榮耀X6d新機  ｜ 送達米機     ｜ 乙台
+     - 加一列 = 多一個項目；刪掉該列 = 下架
+     - 整列留空會被略過；B 欄空白的列也不顯示
+     - 版面固定 2 欄、最多 4 列＝最多 8 項；第 9 項起不顯示
+     - 讀不到試算表時，保留 HTML 裡原本寫的備用內容
+     ══════════════════════════════════════════════════════════════ */
+  (async function initPromos() {
+    const box = document.getElementById('heroPromos');
+    if (!box || !SHEET_URLS.promo) return;
+    let rows = null;
+    for (const url of [].concat(SHEET_URLS.promo)) { rows = await fetchSheet(url); if (rows) break; }
+    if (!rows) return;
+    const clean = v => (v || '').replace(/\s+/g, ' ').trim();
+    let data = rows.map(r => r.map(clean)).filter(r => r.some(Boolean));
+    if (data.length && /標題|項目|名稱|活動|大字|單位/.test(data[0].join('')) ) data = data.slice(1);
+    data = data.filter(r => r[1]).slice(0, 8);   // 2 欄 × 最多 4 列
+    if (!data.length) return;
+    box.innerHTML = data.map(r =>
+      `<div><b>${escHTML(r[0] || '')}</b><dd><b>${escHTML(r[1])}</b>${escHTML(r[2] || '')}</dd></div>`).join('');
+  })();
+
+  /* 門號公版更新日期：取試算表裡第一個「不是表頭」的非空儲存格（優先找日期格式） */
+  /* 門號公版（佣金圖）更新日期：讀 SHEET_URLS.simDate 試算表，隨雲端更動
+     取第一個「不是表頭」的非空儲存格（優先找日期格式） */
+  (async function initSimDate() {
+    const el = document.getElementById('simDate');
+    if (!el) return;
+    /* 先顯示上次讀到的日期（存在瀏覽器裡），避免先閃舊日期再跳新日期；沒有紀錄就顯示「讀取中…」 */
+    const KEY = 'hg_simDate';
+    let cached = null;
+    try { cached = localStorage.getItem(KEY); } catch (e) {}
+    if (cached) el.textContent = cached;
+    const rows = SHEET_URLS.simDate ? await fetchSheet(SHEET_URLS.simDate) : null;
+    let val = '';
+    if (rows) {
+      const cells = rows.flat().map(v => (v || '').trim()).filter(v => v && !/更新日期|日期/.test(v));
+      val = cells.find(v => /\d{2,4}[\/\-.年]\d{1,2}/.test(v)) || cells[0] || '';
+    }
+    if (val) { el.textContent = val; try { localStorage.setItem(KEY, val); } catch (e) {} }
+    else if (!cached) el.textContent = '—';   // 讀不到又沒紀錄：顯示「—」，不顯示可能過期的日期
+  })();
+
+  /* 先讀雲端；失敗時用頁面內嵌的備份資料（Tab 分隔） */
+  (async function initQuote() {
+    const qd = document.getElementById('quoteDate'); if (qd) qd.textContent = todayTW();   // 不論雲端是否讀到，都先顯示今天日期
+    const cloud = await fetchSheet(SHEET_URLS.newPhone);
+    if (cloud && cloud.length > 3) {
+      renderQuote(cloud, '雲端即時資料');
+    } else {
+      const backup = (document.getElementById('quoteData')?.textContent || '')
+        .split(/\r?\n/).map(l => l.split('\t'));
+      renderQuote(backup, '離線備份資料');
+    }
+  })();
+
+  /* ── 中古機清單：通用表格 ──
+     不寫死欄位：第一個「有兩格以上內容」的列當表頭，其餘照試算表原樣顯示。
+     試算表增減欄位、調整順序，網頁都會自動跟著變。 */
+  /* ── 通用試算表表格（中古機、家電共用） ──
+     不寫死欄位：照試算表原樣顯示，增減欄位或調整順序網頁都會自動跟著變。
+     - 第一列若只有一個日期 → 顯示為更新日期
+     - 若第一列看起來就是資料（含價格或數字），視為「沒有表頭」，直接全部當資料顯示
+     - 價格欄：表頭含「價／售／元」，或該欄大多數是 $1,234 / 1234 這類數字 → 靠右、加粗
+     - 長文字欄（任一格超過 24 字，例如備註）→ 允許換行 */
+  function renderSheetTable(box, rows, opt) {
+    const clean = v => (v || '').replace(/\s+/g, ' ').trim();
+    let data = rows.map(r => r.map(clean)).filter(r => r.some(Boolean));
+    if (!data.length) { box.innerHTML = `<div class="us-msg">${opt.emptyText}</div>`; return; }
+    const width = Math.max(...data.map(r => r.length));
+    const keep = [...Array(width).keys()].filter(c => data.some(r => r[c]));
+    data = data.map(r => keep.map(c => r[c] || ''));
+    let date = '';
+    /* 第一列是更新日期：最多兩格有字（例如「更新日期｜2026/10/1」或只有「2026/10/1」），
+       而且含日期格式 → 抽出日期顯示在表格上方，不當成資料列 */
+    const dateRe = /\d{2,4}\s*[\/\-.年]\s*\d{1,2}(\s*[\/\-.月]\s*\d{1,2}\s*日?)?/;
+    if (data[0].filter(Boolean).length <= 2 && dateRe.test(data[0].join(' '))) {
+      date = data.shift().join(' ').match(dateRe)[0].trim();
+    }
+    const isMoney = v => /^\$?\s?\d{1,3}(,\d{3})+$|^\$?\s?\d{3,}$/.test(v);
+    const hIdx = data.findIndex(r => r.filter(Boolean).length >= 2);
+    if (hIdx < 0) { box.innerHTML = `<div class="us-msg">${opt.emptyText}</div>`; return; }
+    const looksLikeData = data[hIdx].some(v => isMoney(v) || /\d+%/.test(v));
+    const head = looksLikeData ? null : data[hIdx];
+    const body = looksLikeData ? data.slice(hIdx) : data.slice(hIdx + 1);
+    const cols = data[hIdx].length;
+    const priceCols = [...Array(cols).keys()].filter(i =>
+      (head && /價|售|元|\$/.test(head[i])) ||
+      body.filter(r => isMoney(r[i])).length >= Math.max(1, body.filter(r => r[i]).length * 0.6));
+    const longCols = [...Array(cols).keys()].filter(i => body.some(r => (r[i] || '').length > 24));
+    const fmt = (v, i) => priceCols.includes(i) && /^\d{4,}$/.test(v) ? Number(v).toLocaleString('en-US') : v;
+    const cls = i => [priceCols.includes(i) ? 'num' : '', longCols.includes(i) ? 'long' : ''].join(' ').trim();
+
+    const LIMIT = opt.limit || 15;   // 預設顯示筆數，其餘按「顯示全部」展開
+    box.innerHTML = `
+      <div class="us-head">
+        <div class="us-meta">${(opt.today || date) ? `更新日期 <b>${escHTML(opt.today ? todayTW() : date)}</b>` : '雲端即時資料'}<span>共 <b>${body.length}</b> 筆</span></div>
+        <input class="us-search" type="search" placeholder="${opt.placeholder}" aria-label="${opt.placeholder}">
+      </div>
+      <div class="us-scroll">
+        <table class="us-table">
+          ${head ? `<thead><tr>${head.map((h, i) => `<th class="${cls(i)}">${escHTML(h)}</th>`).join('')}</tr></thead>` : ''}
+          <tbody>${body.map((r, n) => `<tr data-q="${escHTML(r.join(' ').toLowerCase())}"${n >= LIMIT ? ' hidden' : ''}>${
+            r.map((v, i) => priceCols.includes(i) && !v
+              ? `<td class="${cls(i)} ask">來電洽詢</td>`
+              : `<td class="${cls(i)}">${escHTML(fmt(v, i))}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="us-empty" hidden>找不到符合的項目，請來電或 LINE 詢問。</div>
+      ${body.length > LIMIT ? `<button type="button" class="us-toggle">顯示全部 ${body.length} 筆</button>` : ''}`;
+
+    const search = box.querySelector('.us-search');
+    const toggle = box.querySelector('.us-toggle');
+    const trs = [...box.querySelectorAll('tbody tr')];
+    let expanded = false;
+    function apply() {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      trs.forEach((tr, n) => {
+        tr.hidden = !(!q || tr.dataset.q.includes(q)) || (!q && !expanded && n >= LIMIT);
+        if (!tr.hidden) shown++;
+      });
+      box.querySelector('.us-empty').hidden = shown > 0;
+      if (toggle) toggle.hidden = !!q;
+    }
+    search.addEventListener('input', apply);
+    toggle?.addEventListener('click', () => {
+      expanded = !expanded;
+      toggle.textContent = expanded ? '收合' : `顯示全部 ${body.length} 筆`;
+      apply();
+    });
+  }
+
+  /* 依 SHEET_URLS 載入各區表格；網址留空的區塊不會顯示 */
+  [
+    { id: 'usedSheet', url: SHEET_URLS.usedPhone, placeholder: '搜尋機型、容量', today: true,   // today：更新日期顯示今天
+      failText: '中古機清單暫時無法載入，請來電或 LINE 詢問現有機型。', emptyText: '目前沒有中古機資料。' },
+    { id: 'homeSheet', url: SHEET_URLS.appliance, placeholder: '搜尋家電品牌、型號',
+      failText: '家電報價暫時無法載入，請來電或 LINE 詢問。', emptyText: '目前沒有家電報價資料。' }
+  ].forEach(async cfg => {
+    const box = document.getElementById(cfg.id);
+    if (!box) return;
+    if (!cfg.url) { box.hidden = true; return; }
+    const rows = await fetchSheet(cfg.url);
+    if (!rows) { box.innerHTML = `<div class="us-msg">${cfg.failText}</div>`; return; }
+    renderSheetTable(box, rows, cfg);
+  });
+
+  /* ── FAQ ── */
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.closest('.faq-item');
+      const open = item.classList.toggle('open');
+      q.setAttribute('aria-expanded', open);
+    });
+  });
+
+  /* ── 導覽列分頁高亮：IntersectionObserver，不綁 scroll 事件 ── */
+  const tabs = document.querySelectorAll('.tab');
+  let tabLockUntil = 0;   // 點擊分頁後鎖定高亮，避免平滑捲動途中跳到經過的區塊
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.toggle('is-active', x === t));
+    tabLockUntil = Date.now() + 1200;
+  }));
+  const sectionIO = new IntersectionObserver(entries => {
+    if (Date.now() < tabLockUntil) return;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      tabs.forEach(t => t.classList.toggle('is-active', t.dataset.tab === e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['sim', 'phone', 'used', 'home'].forEach(id => sectionIO.observe(document.getElementById(id)));
+
+  // 回到 hero 時清除高亮
+  const heroIO = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && Date.now() >= tabLockUntil) tabs.forEach(t => t.classList.remove('is-active'));
+    document.getElementById('toTop').classList.toggle('show', !e.isIntersecting);
+  }, { threshold: 0.35 });
+  heroIO.observe(document.querySelector('.hero'));
+
+  /* ── 進場動畫 ── */
+  if (!reduceMotion) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+})();
+</script>
+
+<!-- ══ 3D 模型資料（內嵌，單一檔案即可運作，不需要 models 資料夾） ══ -->
+<!-- ══ 行為追蹤：把「誰點了哪一區 LINE、搜尋什麼型號、看到哪一區」送進 GA4
+     事件名稱對照（GA4 報表 → 事件）：
+       line_region_click  點選某區 LINE（region 區域、source 從哪顆按鈕）← 建議設為「關鍵事件」
+       line_menu_open     打開 LINE 區域選單
+       tel_click          撥電話                                          ← 建議設為「關鍵事件」
+       cta_click          點主要按鈕（label 按鈕文字）
+       nav_tab_click      點凍結欄分頁
+       search             報價單／清單搜尋（search_term 關鍵字、list 哪張表）
+       quote_brand_filter 新機報價單切換品牌
+       section_view       捲動看到某一區（每區每次造訪只記一次）
+       faq_open           展開常見問題
+       sheet_load_error   試算表讀取失敗（資料源監控用）
+       hero_3d_error      3D 模型載入失敗
+     ══ -->
+<script>
+(() => {
+  const track = (n, p) => window.hgTrack && window.hgTrack(n, p);
+  const txt = el => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const item = t.closest('.line-item');
+    if (item) {
+      const host = item.closest('[data-source]');
+      track('line_region_click', { region: txt(item.querySelector('b')), source: host ? host.dataset.source : 'nav' });
+      return;
+    }
+    const lineBtn = t.closest('.line-menu-btn, .line-trigger');
+    if (lineBtn) {
+      setTimeout(() => {
+        if (lineBtn.getAttribute('aria-expanded') === 'true')
+          track('line_menu_open', { source: lineBtn.classList.contains('line-menu-btn') ? 'nav' : (lineBtn.closest('section')?.id || 'page') });
+      }, 0);
+      return;
+    }
+    const a = t.closest('a[href]');
+    if (a && a.getAttribute('href').startsWith('tel:')) { track('tel_click', { source: a.closest('section')?.id || 'page' }); return; }
+    const tab = t.closest('.tab[data-tab]');
+    if (tab) { track('nav_tab_click', { tab: tab.dataset.tab }); return; }
+    const chip = t.closest('.brand-chip');
+    if (chip) { track('quote_brand_filter', { brand: chip.dataset.brand || '全部' }); return; }
+    const faq = t.closest('.faq-q');
+    if (faq) { if (faq.getAttribute('aria-expanded') !== 'true') track('faq_open', { question: txt(faq) }); return; }
+    const btn = t.closest('a.btn, button.btn, .home-visual');
+    if (btn) track('cta_click', { label: txt(btn) || btn.getAttribute('aria-label') || '', section: btn.closest('section')?.id || 'nav', link_url: btn.href || '' });
+  }, true);
+
+  /* 搜尋：停止輸入 1.5 秒、至少 2 個字才記，避免每打一個字就送一筆 */
+  const timers = new WeakMap();
+  document.addEventListener('input', ev => {
+    const el = ev.target;
+    if (!el.matches || !el.matches('#quoteSearch, .us-search')) return;
+    clearTimeout(timers.get(el));
+    timers.set(el, setTimeout(() => {
+      const q = el.value.trim();
+      if (q.length >= 2) track('search', { search_term: q.slice(0, 40), list: el.id === 'quoteSearch' ? 'new_phone' : (el.closest('section')?.id || 'sheet') });
+    }, 1500));
+  });
+
+  /* 區塊曝光：區塊 40% 進入畫面「且停留 1 秒」才算看過（點分頁快速捲過的區塊不算） */
+  if ('IntersectionObserver' in window) {
+    const wait = new Map();
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const id = e.target.id;
+      if (!e.isIntersecting) { clearTimeout(wait.get(id)); wait.delete(id); return; }
+      if (wait.has(id)) return;
+      wait.set(id, setTimeout(() => {
+        io.unobserve(e.target);
+        track('section_view', { section: id });
+      }, 1000));
+    }), { threshold: 0.4 });
+    document.querySelectorAll('main > section[id]').forEach(sec => io.observe(sec));
+  }
+})();
+</script>
+
+<!-- ══ 3D 看門狗：依卡住的階段顯示真正原因，而不是一律說連不上 CDN
+     __hg3dStarted：3D 程式已開始執行（three.js 函式庫已載入成功）
+     __hg3dReady  ：模型已顯示 ══ -->
+<script>
+  addEventListener('error', e => {   // 3D 程式語法錯誤（例如檔案上傳不完整被截斷）
+    if (window.__hg3dStarted || !/SyntaxError|Unexpected/.test(e.message || '')) return;
+    const el = document.querySelector('#hero .hero-loading');
+    if (el) el.textContent = '3D 程式錯誤：main.html 可能上傳不完整，請重新上傳';
+  });
+  setTimeout(() => {
+    if (window.__hg3dReady || window.__hg3dStarted) return;   // 已開始就交給進度條與 showError
+    const el = document.querySelector('#hero .hero-loading');
+    if (el && !/失敗|錯誤/.test(el.textContent)) {
+      el.textContent = '3D 函式庫載入失敗：請確認可以連上 cdn.jsdelivr.net';
+    }
+  }, 20000);
+</script>
+
+<!-- ══ 3D 手機：Three.js 載入 GLB ══ -->
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+window.__hg3dStarted = true;   // 走到這裡代表 three.js 已從 CDN 載入成功
+/* 3D 模型獨立成檔案：與 main.html 同層的 models/iphone18.glb（約 2.3MB，瀏覽器會快取）
+   注意：在電腦上直接雙擊開 HTML（file://）讀不到這個檔，要上傳 GitHub 或用本機伺服器才看得到 3D */
+const MODEL_URL = 'models/iphone18.glb';
+const hero = document.getElementById('hero');
+const canvas = document.getElementById('phoneCanvas');
+const loadBar = document.getElementById('loadBar');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Renderer ---------- */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) {
+  hero.classList.add('no-webgl');   // 無 WebGL：保留文案與光暈
+  throw e;
+}
+// 效能：手機螢幕像素密度高（常見 3 倍），上限 1.5 已經夠清楚，像素量約為 2 倍時的 56%
+const isSmall = window.matchMedia('(max-width: 900px)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.5 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.setClearColor(0x000000, 0);  // 透明：黑色交給 CSS，與頁面底色完全一致
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+camera.position.set(0, 0, 42);
+
+/* ---------- 環境反射：柔光箱 + 兩條攝影棚長燈條（擺動時在背板掃出光帶） ---------- */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new RoomEnvironment();
+const stripMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+stripMat.color.multiplyScalar(6);
+[[-7, 0, 6, 0.35], [7.5, 1, 5, -0.3]].forEach(([x, y, z, ry]) => {
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 14), stripMat);
+  strip.position.set(x, y, z);
+  strip.rotation.y = Math.PI + ry;
+  envScene.add(strip);
+});
+scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+scene.environmentIntensity = 0.85;
+
+/* ---------- 燈光：主光 + 背後兩道輪廓光（邊緣亮線） ---------- */
+const key = new THREE.DirectionalLight(0xffffff, 1.0);
+key.position.set(8, 12, 10);
+const rimCyan = new THREE.DirectionalLight(0x3fe6e6, 4.0);
+rimCyan.position.set(-9, 4, -8);
+const rimWhite = new THREE.DirectionalLight(0xffffff, 3.0);
+rimWhite.position.set(10, -3, -6);
+scene.add(key, rimCyan, rimWhite);
+
+/* ---------- 模型 ---------- */
+const rig = new THREE.Group();   // 外層：擺動
+scene.add(rig);
+const TARGET_H = 16;             // 手機在場景中的高度（單位）
+let modelH = TARGET_H, modelW = TARGET_H * 0.48;
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+
+/* 模型以 base64 內嵌在本頁，不依賴 models 資料夾 */
+function base64ToBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function showError(msg) {
+  console.error('[3D]', msg);
+  const el = hero.querySelector('.hero-loading');
+  el.textContent = '3D 載入失敗：' + msg;
+  window.hgTrack?.('hero_3d_error', { reason: String(msg).slice(0, 100) });
+}
+function loadModel() {
+  // 優先使用內嵌資料：不發任何檔案請求，file:// 與伺服器都能用
+  if (window.HG_PHONE_GLB) {
+    try {
+      const buf = base64ToBuffer(window.HG_PHONE_GLB);
+      window.HG_PHONE_GLB = null;   // 釋放字串記憶體
+      loader.parse(buf, '', onModel, e => showError('模型解析失敗 ' + (e?.message || e)));
+    } catch (e) {
+      showError('模型解析失敗 ' + e.message);
+    }
+    return;
+  }
+  // 沒有內嵌資料時才讀外部檔案
+  loader.load(MODEL_URL, onModel, onProgress, () => showError(
+    location.protocol === 'file:' ? '本機直接開檔讀不到模型，上傳 GitHub 後即可顯示' : '找不到 ' + MODEL_URL));
+}
+function onProgress(evt) {
+  if (evt.total) loadBar.style.width = `${Math.round((evt.loaded / evt.total) * 100)}%`;
+}
+function onModel(gltf) {
+  const model = gltf.scene;
+
+  // 移除原檔附帶的地板（Material.003，約 22x23 的大平面）
+  const drop = [];
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+    const isFloor = o.material?.name === 'Material.003' || (size.x > 10 && size.z > 10 && size.y < 1);
+    if (isFloor) drop.push(o);
+    else if (o.material) {
+      const m = o.material, n = m.name || '';
+      m.envMapIntensity = 1.2;
+      // 鏡頭保護玻璃：原檔在 Sketchfab 設為透明，但透明度沒匯出到 GLB，
+      // 加上 metallic 預設 1，會變成蓋住鏡頭的灰色鏡面。改回透明亮面玻璃
+      if (n === '17ProMax_glass') {
+        m.transparent = true;
+        m.opacity = 0.14;
+        m.metalness = 0;
+        m.roughness = 0.03;
+        m.depthWrite = false;
+        m.envMapIntensity = 1.4;
+        o.renderOrder = 2;
+      }
+      m.needsUpdate = true;
+    }
+  });
+  drop.forEach(o => o.parent.remove(o));
+
+  // 置中並縮放到固定高度；此模型背面原本就朝 +Z（朝向鏡頭）
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const pivot = new THREE.Group();
+  pivot.add(model);
+  pivot.scale.setScalar(TARGET_H / size.y);
+  modelH = TARGET_H;
+  modelW = size.x * (TARGET_H / size.y);
+  rig.add(pivot);
+
+  resize();
+  hero.classList.add('is-ready');
+  window.__hg3dReady = true;
+  start();
+}
+loadModel();
+
+/* ---------- Layout：桌機手機在右、手機版置中偏上 ---------- */
+const layout = { x: 0, y: 0, s: 1 };
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const visW = visH * camera.aspect;
+  if (camera.aspect >= 1.05) {
+    // 手機中心固定在整個首頁寬度 70% 的位置；畫布只佔右側時，換算成畫布內的座標
+    const heroW = hero.clientWidth || w;
+    const f = (0.70 * heroW - canvas.offsetLeft) / w;   // 手機中心在畫布內的比例
+    layout.x = (f - 0.5) * visW;
+    layout.y = 0;
+    layout.s = Math.min(1.0, (visH * 0.74) / modelH);
+  } else {
+    // 手機版：canvas 是上方獨立展示區，手機置中
+    layout.x = 0;
+    layout.y = 0;
+    layout.s = Math.min((visW * 0.62) / modelW, (visH * 0.84) / modelH);
+  }
+  camera.updateProjectionMatrix();
+  if (reduceMotion) renderOnce();
+}
+new ResizeObserver(resize).observe(hero);
+resize();
+
+/* ---------- 指標微視差（僅桌機，未拖曳時） ---------- */
+const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+  hero.addEventListener('pointermove', e => {
+    if (drag.active) return;
+    const r = hero.getBoundingClientRect();
+    pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+  });
+  hero.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
+}
+
+/* ---------- 拖曳旋轉 + 放開彈回 ----------
+   拖曳量是疊加在自動擺動上的「偏移」(yaw/pitch)。
+   放開後用阻尼彈簧把偏移拉回 0，回到原本的自動擺動，會有一點點過衝的回彈感。 */
+const drag = {
+  active: false, id: null,
+  lastX: 0, lastY: 0,
+  yaw: 0, pitch: 0,     // 目前偏移（rad）
+  vYaw: 0, vPitch: 0    // 彈簧速度
+};
+const DRAG_SPEED = 0.0085;          // 每像素旋轉量（rad）
+const PITCH_LIMIT = 0.7;            // 上下翻轉限制約 ±40°，避免翻到看不懂的角度
+const SPRING_K = 38, SPRING_D = 9;  // 彈簧剛性 / 阻尼：D 越小回彈越明顯
+
+canvas.style.cursor = 'grab';
+canvas.style.touchAction = 'pan-y';     // 手機：左右拖轉手機，上下滑仍然捲動頁面
+hero.style.touchAction = 'pan-y';
+
+function isUiTarget(el) {
+  return el.closest('a, button, .hero-copy');
+}
+hero.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || isUiTarget(e.target)) return;
+  drag.active = true;
+  drag.id = e.pointerId;
+  drag.lastX = e.clientX;
+  drag.lastY = e.clientY;
+  drag.vYaw = drag.vPitch = 0;
+  hero.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  document.body.style.userSelect = 'none';
+  kick();
+});
+hero.addEventListener('pointermove', e => {
+  if (!drag.active || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.lastX, dy = e.clientY - drag.lastY;
+  drag.lastX = e.clientX;
+  drag.lastY = e.clientY;
+  drag.yaw += dx * DRAG_SPEED;
+  drag.pitch = THREE.MathUtils.clamp(drag.pitch + dy * DRAG_SPEED, -PITCH_LIMIT, PITCH_LIMIT);
+});
+function endDrag(e) {
+  if (!drag.active || (e && e.pointerId !== drag.id)) return;
+  drag.active = false;
+  // 轉了好幾圈也走最短路徑回去：把 yaw 正規化到 [-π, π]
+  drag.yaw = Math.atan2(Math.sin(drag.yaw), Math.cos(drag.yaw));
+  canvas.style.cursor = 'grab';
+  document.body.style.userSelect = '';
+  kick();
+}
+hero.addEventListener('pointerup', endDrag);
+hero.addEventListener('pointercancel', endDrag);   // 手機開始上下捲動時會觸發，同樣彈回
+hero.addEventListener('lostpointercapture', endDrag);
+
+function updateSpring(dt) {
+  if (drag.active) return;
+  // 固定 1/120 秒子步長：低幀率裝置上回彈速度與手感一致，也不會數值爆掉
+  const H = 1 / 120;
+  for (let left = dt; left > 1e-6; left -= H) {
+    const h = Math.min(H, left);
+    drag.vYaw += (-SPRING_K * drag.yaw - SPRING_D * drag.vYaw) * h;
+    drag.yaw += drag.vYaw * h;
+    drag.vPitch += (-SPRING_K * drag.pitch - SPRING_D * drag.vPitch) * h;
+    drag.pitch += drag.vPitch * h;
+  }
+}
+function springSettled() {
+  return !drag.active &&
+    Math.abs(drag.yaw) < 1e-4 && Math.abs(drag.pitch) < 1e-4 &&
+    Math.abs(drag.vYaw) < 1e-3 && Math.abs(drag.vPitch) < 1e-3;
+}
+
+/* ---------- 動畫：以背面為中心緩慢擺動 ±35°，加上拖曳偏移 ---------- */
+const clock = new THREE.Clock();
+let lastT = 0;
+function pose(t) {
+  const dt = Math.min(0.25, Math.max(0, t - lastT));  // 分頁切回來時避免一次跳太多
+  lastT = t;
+  updateSpring(dt);
+  const ease = 1 - Math.pow(0.96, dt * 60);   // 以時間換算的平滑係數：25 或 60 張/秒，跟隨速度都一樣
+  pointer.x += (pointer.tx - pointer.x) * ease;
+  pointer.y += (pointer.ty - pointer.y) * ease;
+  const autoYaw = reduceMotion ? 0.42 : Math.sin(t * 0.28) * 0.62;
+  const autoPitch = reduceMotion ? -0.1 : -0.1 + Math.sin(t * 0.19) * 0.06;
+  rig.rotation.y = autoYaw + pointer.x * 0.12 + drag.yaw;
+  rig.rotation.x = autoPitch + pointer.y * 0.06 + drag.pitch;
+  rig.rotation.z = reduceMotion ? 0.04 : 0.04 + Math.sin(t * 0.23) * 0.02;
+  rig.position.set(layout.x, layout.y + (reduceMotion ? 0 : Math.sin(t * 0.6) * 0.18), 0);
+  rig.scale.setScalar(layout.s);
+  rimCyan.position.set(-9 + Math.sin(t * 0.35) * 3, 4, -8);  // 輪廓光緩慢移動，反光沿邊緣流動
+}
+/* 動畫時間只在有畫的時候累加：暫停後恢復，手機會從原本的角度接著轉，不會突然跳一大段 */
+let animT = 0;
+function renderOnce() {
+  animT += Math.min(clock.getDelta(), 0.1);
+  pose(animT);
+  renderer.render(scene, camera);
+}
+
+/* 畫面外或分頁隱藏時暫停，省電省 GPU。
+   減少動態模式下平常不跑迴圈，只在拖曳/回彈期間跑，回彈完成就停。 */
+/* 效能設定
+   IDLE_FPS：沒拖曳時每秒畫幾張（自動慢慢轉，25 張看不出差別）；拖曳或回彈中改為全速，手感不變
+   IDLE_PAUSE_MS：多久沒有任何操作就暫停 3D（滑鼠移動、捲動、點擊、按鍵、觸控都算操作） */
+const IDLE_FPS = 25, FRAME_MS = 1000 / IDLE_FPS;
+const IDLE_PAUSE_MS = 20000;
+let running = false, visible = true, lastFrame = 0, idlePaused = false;
+let lastInteract = performance.now();
+function loop(now) {
+  if (!running) return;
+  const active = drag.active || !springSettled();
+  if (!active && now - lastInteract > IDLE_PAUSE_MS) {   // 太久沒操作：停在目前角度
+    running = false; idlePaused = true; return;
+  }
+  if (active || now - lastFrame >= FRAME_MS) {
+    // 對齊 40ms 節拍（60Hz 螢幕上會是 33/50ms 交替，平均剛好 25 張/秒）
+    lastFrame = active ? now : now - ((now - lastFrame) % FRAME_MS);
+    renderOnce();
+    if (reduceMotion && springSettled()) { running = false; return; }
+  }
+  requestAnimationFrame(loop);
+}
+function start() {
+  if (running || !visible || document.hidden) return;
+  if (reduceMotion && springSettled()) { renderOnce(); return; }
+  clock.getDelta();            // 丟掉暫停期間的時間
+  lastFrame = 0;
+  running = true; requestAnimationFrame(loop);
+}
+/* 有任何操作就記錄時間；如果 3D 因閒置暫停，立刻恢復 */
+['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'].forEach(ev =>
+  addEventListener(ev, () => {
+    lastInteract = performance.now();
+    if (idlePaused) { idlePaused = false; start(); }
+  }, { passive: true }));
+function kick() { lastInteract = performance.now(); idlePaused = false; start(); }
+function stop() { running = false; }
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+</script>
+<!-- ══ 效能：搜尋欄的呼吸光只在出現在畫面上時播放（中古機、家電的搜尋欄是之後才產生的，用 MutationObserver 補上） ══ -->
+<script>
+(() => {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.quote-search, .us-search').forEach(el => el.classList.add('glow-on'));
+    return;
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('glow-on', e.isIntersecting)));
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll('.quote-search, .us-search').forEach(el => {
+    if (!seen.has(el)) { seen.add(el); io.observe(el); }
+  });
+  scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- ══ 頁面放太久自動重新整理：避免雲端報價更新了，畫面還是舊的 ══
+     條件（任一成立）：開啟超過 12 小時，或已經跨日（過了午夜，日期會不對）
+     時機：使用者切回這個分頁時立刻重整；分頁一直開著時，每分鐘檢查一次，
+           且使用者 5 分鐘內沒有任何操作才重整（避免正在搜尋或填資料時被打斷） -->
+<script>
+(() => {
+  const MAX_AGE = 12 * 60 * 60 * 1000, IDLE = 5 * 60 * 1000;
+  const loadedAt = Date.now();
+  const day = () => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(new Date());
+  const loadedDay = day();
+  let lastAct = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  const stale = () => Date.now() - loadedAt > MAX_AGE || day() !== loadedDay;
+  const reload = () => location.reload();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && stale()) reload(); });
+  addEventListener('pageshow', e => { if (e.persisted && stale()) reload(); });   // 從上一頁快取回來時
+  setInterval(() => { if (stale() && Date.now() - lastAct > IDLE) reload(); }, 60 * 1000);
+})();
+</script>
+<script type="module" src="./shop/shop.js?v=2"></script>
+</body>
+</html>
