@@ -3,7 +3,7 @@
 // 線上展示版（GitHub Pages）沒有結帳伺服器：不去連訪客電腦的 localhost（新版 Chrome 會跳權限詢問），改放示範影片
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'
 const API = (window.SHOP_API || (location.port === '5300' ? location.origin : LOCAL ? 'http://localhost:5300' : '')).replace(/\/$/, '')
-const DEMO_VIDEO = 'shop/demo.mp4'
+const DEMO_VIDEO = 'shop/demo.mp4?v=2'
 const CART_KEY = 'demoShop.cart.v1'
 const money = (n) => 'NT$ ' + Number(n).toLocaleString('en-US')
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -136,7 +136,7 @@ function decorateDemo() {
 function showDemo() {
   openDrawer('demo')
   $('drawerTitle').textContent = '結帳流程示範'
-  body.innerHTML = `<p class="co-hint">線上展示版沒有接結帳伺服器，下面是本機實際操作的錄影：加入購物車（只剩 1 支時不能加到 2 支）→ 結帳 → 綠界測試刷卡＋3D 驗證 → 回到商店顯示已付款 → 這支變成「已售完」。</p>
+  body.innerHTML = `<p class="co-hint">線上展示版沒有接結帳伺服器，下面是本機實際操作的錄影：前半段是綠界信用卡：加入購物車（只剩 1 支時不能加到 2 支）→ 結帳 → 測試刷卡＋3D 驗證 → 回到商店顯示已付款 → 這支變成「已售完」。後半段是 LINE Pay：選 LINE Pay → 手機 LINE 掃碼付款 → 自動回到商店顯示已付款。</p>
     <video class="demo-video" src="${DEMO_VIDEO}" controls autoplay muted loop playsinline preload="metadata"></video>`
 }
 
