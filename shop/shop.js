@@ -55,7 +55,7 @@ function closeDrawer() {
   setTimeout(() => { drawer.hidden = true; scrim.hidden = true }, 220)
   if (location.search.includes('order=')) history.replaceState(null, '', location.pathname + location.hash)
 }
-$('cartFab').onclick = () => openDrawer('cart')
+$('cartFab').onclick = () => (API ? openDrawer('cart') : showDemo())
 scrim.onclick = closeDrawer
 drawer.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeDrawer() })
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer() })
@@ -114,7 +114,34 @@ function decorateSheet(id, cat) {
   })
 }
 
+// 線上展示版：沒有商品目錄，照表格上有價格的列補同樣樣式的按鈕，點了播放結帳示範
+const priceRe = /\d{1,3}(,\d{3})+|\d{4,}/
+function demoBtn() {
+  return '<button type="button" class="buy-btn demo" title="線上展示版：點了播放結帳示範"><i class="ph-bold ph-plus"></i>加入</button>'
+}
+function decorateDemo() {
+  document.querySelectorAll('#quoteBody td.price').forEach((cell) => {
+    if (!cell.querySelector('.buy-btn') && priceRe.test(cell.textContent)) cell.insertAdjacentHTML('beforeend', `<div class="buy-row">${demoBtn()}</div>`)
+  })
+  for (const id of ['usedSheet', 'homeSheet']) {
+    const box = $(id)
+    if (!box) continue
+    const head = box.querySelector('thead tr')
+    if (head && !head.querySelector('.buy-th')) head.insertAdjacentHTML('beforeend', '<th class="buy-th">購買</th>')
+    box.querySelectorAll('tbody tr[data-q]').forEach((tr) => {
+      if (!tr.querySelector('.buy-td')) tr.insertAdjacentHTML('beforeend', `<td class="buy-td">${priceRe.test(tr.textContent) ? demoBtn() : '<span class="ask">洽詢</span>'}</td>`)
+    })
+  }
+}
+function showDemo() {
+  openDrawer('demo')
+  $('drawerTitle').textContent = '結帳流程示範'
+  body.innerHTML = `<p class="co-hint">線上展示版沒有接結帳伺服器，下面是本機實際操作的錄影：加入購物車（只剩 1 支時不能加到 2 支）→ 結帳 → 綠界測試刷卡＋3D 驗證 → 回到商店顯示已付款 → 這支變成「已售完」。</p>
+    <video class="demo-video" src="${DEMO_VIDEO}" controls autoplay muted loop playsinline preload="metadata"></video>`
+}
+
 function decorateAll() {
+  if (!API) return decorateDemo()
   decorateQuote()
   decorateSheet('usedSheet', 'used')
   decorateSheet('homeSheet', 'home')
@@ -129,6 +156,7 @@ for (const id of ['quoteBody', 'usedSheet', 'homeSheet']) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.buy-btn')
   if (!b) return
+  if (b.classList.contains('demo')) return showDemo()
   const item = catalog?.byKey.get(b.dataset.key)
   if (!item) return
   const line = cart.find((l) => l.key === item.key)
@@ -302,18 +330,14 @@ function orderHTML(o) {
 // ---------- 啟動 ----------
 async function loadCatalog() {
   if (!API) {
-    // 線上展示版：在頂部說明列加「看結帳示範」，點了用彈窗播放錄影
-    document.body.classList.add('shop-offline')
+    // 線上展示版：按鈕樣式照常顯示，點按鈕、購物車或頂部「看結帳示範」都播放錄影
+    document.body.classList.add('shop-demo')
     const bar = document.querySelector('.demo-banner')
     if (bar && !bar.querySelector('.demo-play')) {
       bar.insertAdjacentHTML('beforeend', '<button type="button" class="demo-play"><i class="ph-bold ph-play-circle"></i>看結帳示範（購物車＋綠界／LINE Pay）</button>')
-      bar.querySelector('.demo-play').onclick = () => {
-        openDrawer('demo')
-        $('drawerTitle').textContent = '結帳流程示範'
-        body.innerHTML = `<p class="co-hint">線上展示版沒有接結帳伺服器，下面是本機實際操作的錄影：加入購物車（只剩 1 支時不能加到 2 支）→ 結帳 → 綠界測試刷卡＋3D 驗證 → 回到商店顯示已付款 → 這支變成「已售完」。</p>
-          <video class="demo-video" src="${DEMO_VIDEO}" controls autoplay muted loop playsinline preload="metadata"></video>`
-      }
+      bar.querySelector('.demo-play').onclick = showDemo
     }
+    decorateDemo()
     return
   }
   try {
