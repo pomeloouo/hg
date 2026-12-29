@@ -1411,6 +1411,14 @@
   async function fetchSheet(url, timeoutMs = 8000) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    // 先讀 Cloudflare 上的副本（每 10 分鐘跟試算表同步），讀不到才直接讀 Google
+    const key = Object.keys(SHEET_URLS).find(k => [].concat(SHEET_URLS[k]).includes(url));
+    if (key && location.hostname === 'shop.pomelouo.com') {
+      try {
+        const own = await fetch('/api/sheet/' + key, { signal: AbortSignal.timeout(4000), cache: 'no-store' });
+        if (own.ok) { clearTimeout(timer); return parseCSV(await own.text()); }
+      } catch (e) {}
+    }
     try {
       const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);

@@ -1,0 +1,23 @@
+{
+  "name": "pomelouo-shop",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "main": "cf-worker.js",
+  "kv_namespaces": [
+    {
+      "binding": "QUOTES"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  }
+}
