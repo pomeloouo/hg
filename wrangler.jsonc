@@ -19,5 +19,11 @@
     "crons": [
       "*/10 * * * *"
     ]
-  }
+  },
+  "routes": [
+    {
+      "pattern": "shop.pomelouo.com/*",
+      "zone_name": "pomelouo.com"
+    }
+  ]
 }
