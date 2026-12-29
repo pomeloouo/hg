@@ -2,10 +2,14 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
+  <script>/* 搬到 shop.pomelouo.com：舊網址自動轉址 */
+    if (location.hostname === 'pomeloouo.github.io' && window.top === window.self)
+      location.replace('https://shop.pomelouo.com' + location.pathname.replace(/^\/hg/, '') + location.search + location.hash);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- ══════════════════════════════════════════════════════════════
        SEO 設定（後期維護只改這一區）
-       ※ 網址若改成自有網域或改帳號名稱：把這個檔案裡所有 https://pomeloouo.github.io/hg/ 換成新網址（含家電區圖片連結）
+       ※ 網址若改成自有網域或改帳號名稱：把這個檔案裡所有 https://shop.pomelouo.com/ 換成新網址（含家電區圖片連結）
        ══════════════════════════════════════════════════════════════ -->
   <title>小柚事業｜台中手機報價・遠傳中華門號・中古機・家電</title>
   <meta name="description" content="小柚事業提供遠傳、中華電信門號公版，iPhone、三星等新機現金報價，以及中古機與家電報價。">
@@ -23,8 +27,8 @@
   <meta property="og:site_name" content="小柚事業">
   <meta property="og:title" content="小柚事業｜台中手機報價・遠傳中華門號・中古機・家電">
   <meta property="og:description" content="新機現金報價、遠傳／中華門號公版、中古機與家電報價。">
-  <meta property="og:url" content="https://pomeloouo.github.io/hg/main.html">
-  <meta property="og:image" content="https://pomeloouo.github.io/hg/img/og-pomelo.jpg">
+  <meta property="og:url" content="https://shop.pomelouo.com/main.html">
+  <meta property="og:image" content="https://shop.pomelouo.com/img/og-pomelo.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="小柚事業 手機・門號・中古機・家電">
@@ -38,7 +42,7 @@
        留空 = 不載入、不追蹤；本機 file:// 開啟一律不送資料，避免測試灌水
        ══════════════════════════════════════════════════════════════ -->
   <script>
-    window.HG_ANALYTICS = { GA4_ID: 'G-V4LKXSCCJ2', CLARITY_ID: '' };
+    window.HG_ANALYTICS = { GA4_ID: 'G-D5K85H5YWP', CLARITY_ID: '' };
     (function () {
       var cfg = window.HG_ANALYTICS, live = /^https?:$/.test(location.protocol);
       window.dataLayer = window.dataLayer || [];
@@ -977,7 +981,7 @@
       <a class="tab" href="#home" data-tab="home">家電</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-accent btn-sm" href="https://pomeloouo.github.io/" target="_blank" rel="noopener"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
+      <a class="btn btn-accent btn-sm" href="https://pomelouo.com/" target="_blank" rel="noopener"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
     </div>
   </div>
 </header>
@@ -1127,7 +1131,7 @@
       <div class="used-sheet" id="usedSheet"><div class="us-msg">中古機清單載入中…</div></div>
       <!-- 按鈕連到作品集／履歷 -->
       <div class="used-ctas">
-        <a class="btn btn-accent" href="https://pomeloouo.github.io/" target="_blank" rel="noopener"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
+        <a class="btn btn-accent" href="https://pomelouo.com/" target="_blank" rel="noopener"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
       </div>
       </div>
     </div>
@@ -1420,7 +1424,7 @@
         <i class="ph ph-clock-countdown"></i>
         <b>報價更新中</b>
         <span>最新報價整理中，請稍後再重新整理。</span>
-        <a class="btn btn-accent btn-sm" href="https://pomeloouo.github.io/" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
+        <a class="btn btn-accent btn-sm" href="https://pomelouo.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ph-bold ph-identification-card"></i>看我的履歷</a>
       </div>`;
       return;
     }
