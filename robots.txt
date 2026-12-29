@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+# /api/ 是報價資料，Google 要讀得到才能看到完整頁面
+
+Sitemap: https://shop.pomelouo.com/sitemap.xml
